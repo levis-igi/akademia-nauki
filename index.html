@@ -1,0 +1,1262 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <base target="_top">
+  <title>Akademia — 3 Przedmioty</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --bg-glow-1: #e0e7ff;
+      --bg-glow-2: #e0f2fe;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --ink: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --brand: #4f46e5;
+      --brand-2: #0ea5e9;
+      --ok: #10b981;
+      --warn: #f59e0b;
+      --bad: #ef4444;
+      --shadow: 0 10px 30px -12px rgba(15, 23, 42, 0.14);
+      --radius: 20px;
+      --nav-bg: rgba(255,255,255,.82);
+      --map-bg-1: #f8fafc;
+      --map-bg-2: #eef2ff;
+      --example-bg: rgba(236, 253, 245, 0.9);
+      --example-ink: #134e4a;
+      --face-front-1: #ffffff;
+      --face-front-2: #f1f5f9;
+      --face-back-1: #eef2ff;
+      --face-back-2: #f0f9ff;
+      --face-back-border: #c7d2fe;
+      --explain-bg: #eff6ff;
+      --explain-border: #bfdbfe;
+      --streak-bg: #fef3c7;
+      --streak-ink: #92400e;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0b1120;
+      --bg-glow-1: #1e1b4b;
+      --bg-glow-2: #0c4a6e;
+      --surface: #111827;
+      --surface-2: #1e293b;
+      --ink: #f1f5f9;
+      --muted: #94a3b8;
+      --border: #273449;
+      --shadow: 0 14px 36px -14px rgba(0, 0, 0, 0.55);
+      --nav-bg: rgba(17, 24, 39, 0.85);
+      --map-bg-1: #0f172a;
+      --map-bg-2: #1e1b4b;
+      --example-bg: rgba(6, 78, 59, 0.32);
+      --example-ink: #a7f3d0;
+      --face-front-1: #1e293b;
+      --face-front-2: #0f172a;
+      --face-back-1: #1e1b4b;
+      --face-back-2: #0f172a;
+      --face-back-border: #4338ca;
+      --explain-bg: rgba(30, 58, 138, 0.35);
+      --explain-border: #1d4ed8;
+      --streak-bg: rgba(146, 64, 14, 0.35);
+      --streak-ink: #fde68a;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background:
+        radial-gradient(circle at 8% 0%, var(--bg-glow-1) 0%, transparent 34%),
+        radial-gradient(circle at 92% 8%, var(--bg-glow-2) 0%, transparent 32%),
+        var(--bg);
+      color: var(--ink);
+      font: 15px/1.6 system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      min-height: 100vh;
+      transition: background-color .25s ease, color .25s ease;
+    }
+
+    .app { max-width: 1140px; margin: 0 auto; padding: 18px 16px 40px; }
+
+    /* Subject Switcher */
+    .subjects {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .subj-btn {
+      border: 2px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      border-radius: 16px;
+      padding: 12px 14px;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      transition: .18s ease;
+      box-shadow: 0 4px 12px -8px rgba(15,23,42,.15);
+    }
+    .subj-btn:hover { transform: translateY(-1px); border-color: var(--sc, var(--brand)); }
+    .subj-btn.active {
+      border-color: var(--sc, var(--brand));
+      background: linear-gradient(135deg, var(--sc, var(--brand)), #0f172a);
+      color: #fff;
+      box-shadow: 0 10px 22px -10px var(--sc, var(--brand));
+    }
+    .subj-btn .ico { font-size: 24px; line-height: 1; }
+    .subj-btn b { display: block; font-size: 14px; line-height: 1.25; }
+    .subj-btn small { font-size: 11.5px; opacity: .8; }
+
+    /* Header */
+    .hero {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 52%, #312e81 100%);
+      color: #fff;
+      border-radius: 26px;
+      padding: 22px 26px;
+      box-shadow: 0 18px 40px -18px rgba(15, 23, 42, 0.65);
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 18px;
+      align-items: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::after {
+      content: "";
+      position: absolute;
+      width: 260px; height: 260px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(56,189,248,.28), transparent 70%);
+      right: -60px; top: -80px;
+      pointer-events: none;
+    }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 11.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+      color: #93c5fd;
+      background: rgba(255,255,255,.08);
+      padding: 5px 11px; border-radius: 999px;
+      margin-bottom: 8px;
+    }
+    .hero h1 { margin: 0 0 6px; font-size: clamp(22px, 3vw, 32px); letter-spacing: -.02em; }
+    .hero p { margin: 0; color: #cbd5e1; font-size: 13.5px; }
+
+    .hero-right { display: flex; align-items: center; gap: 12px; z-index: 1; flex-wrap: wrap; justify-content: flex-end; }
+    .theme-btn {
+      background: rgba(255,255,255,.12);
+      border: 1px solid rgba(255,255,255,.22);
+      color: #fff;
+      padding: 10px 14px;
+      border-radius: 14px;
+      font-weight: 600;
+      font-size: 13.5px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      backdrop-filter: blur(8px);
+      transition: .18s ease;
+    }
+    .theme-btn:hover { background: rgba(255,255,255,.22); transform: translateY(-1px); }
+
+    .ring-box {
+      display: flex; align-items: center; gap: 12px;
+      background: rgba(255,255,255,.09);
+      border: 1px solid rgba(255,255,255,.14);
+      padding: 10px 14px; border-radius: 18px;
+      backdrop-filter: blur(8px);
+    }
+    .ring-svg { width: 56px; height: 56px; transform: rotate(-90deg); }
+    .ring-meta b { display: block; font-size: 19px; line-height: 1.1; }
+    .ring-meta span { font-size: 12px; color: #cbd5e1; }
+
+    /* Nav */
+    .nav {
+      display: flex; flex-wrap: wrap; gap: 8px;
+      margin: 16px 0;
+      padding: 6px;
+      background: var(--nav-bg);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      box-shadow: 0 4px 16px -8px rgba(15,23,42,.12);
+      backdrop-filter: blur(8px);
+    }
+    .nav button {
+      border: 0; background: transparent; color: var(--ink);
+      opacity: .85;
+      padding: 10px 14px; border-radius: 12px;
+      font-weight: 600; font-size: 14px; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 7px;
+      transition: .18s ease;
+    }
+    .nav button:hover { background: var(--surface-2); color: var(--brand); opacity: 1; }
+    .nav button.active {
+      background: linear-gradient(135deg, var(--brand), #6366f1);
+      color: #fff; opacity: 1;
+      box-shadow: 0 8px 18px -8px rgba(79,70,229,.55);
+    }
+
+    /* Cards & Controls */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+    }
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface-2); color: var(--ink);
+      padding: 10px 15px; border-radius: 12px;
+      font-weight: 600; font-size: 13.5px; cursor: pointer;
+      transition: .15s ease;
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    .btn:hover:not(:disabled) { transform: translateY(-1px); border-color: var(--brand); }
+    .btn:disabled { opacity: .45; cursor: not-allowed; }
+    .btn.primary { background: var(--brand); color: #fff; border-color: var(--brand); }
+    .btn.ok { background: rgba(16,185,129,.12); color: #10b981; border-color: rgba(16,185,129,.45); }
+    .btn.ok.solid { background: var(--ok); color: #fff; border-color: var(--ok); }
+    .btn.warn { background: rgba(245,158,11,.14); color: #d97706; border-color: rgba(245,158,11,.5); }
+    .btn.bad { background: rgba(239,68,68,.12); color: #ef4444; border-color: rgba(239,68,68,.45); }
+
+    .chips { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 14px; }
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--surface-2); color: var(--ink);
+      padding: 6px 12px; border-radius: 999px;
+      font-size: 12.5px; font-weight: 600; cursor: pointer;
+      transition: .15s;
+    }
+    .chip.active { color: #fff; border-color: transparent; }
+
+    input[type="text"], textarea, select {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 14px;
+      font: inherit;
+      background: var(--surface-2);
+      color: var(--ink);
+      outline: none;
+      transition: .15s;
+    }
+    input[type="text"]:focus, textarea:focus, select:focus {
+      background: var(--surface);
+      border-color: var(--brand);
+      box-shadow: 0 0 0 3px rgba(79,70,229,.18);
+    }
+
+    /* Mind Map */
+    .mindmap-wrap {
+      background: radial-gradient(circle at center, var(--map-bg-1) 0%, var(--map-bg-2) 100%);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 12px;
+      overflow: hidden;
+    }
+    .mindmap-svg { width: 100%; height: auto; display: block; max-height: 540px; }
+    .mm-node { cursor: pointer; transition: filter .18s ease; }
+    .mm-node:hover { filter: drop-shadow(0 8px 14px rgba(15,23,42,.25)); }
+    .mm-branch-list {
+      margin-top: 16px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px;
+    }
+    .q-tile {
+      border: 1px solid var(--border);
+      border-left: 5px solid var(--c, var(--brand));
+      border-radius: 14px;
+      padding: 14px 16px;
+      background: var(--surface-2);
+      cursor: pointer;
+      transition: .16s ease;
+    }
+    .q-tile:hover { transform: translateY(-2px); box-shadow: 0 10px 20px -12px rgba(15,23,42,.28); border-color: var(--c, var(--brand)); }
+    .q-tile .tag { font-size: 11px; font-weight: 700; text-transform: uppercase; color: var(--c, var(--brand)); margin-bottom: 4px; display: flex; justify-content: space-between; }
+
+    /* Answer Mind Map */
+    .amap-box {
+      background: radial-gradient(circle at center, var(--map-bg-1) 0%, var(--map-bg-2) 100%);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px 16px;
+      margin-bottom: 14px;
+    }
+    .amap-grid { display: grid; grid-template-columns: 1fr auto 1fr; gap: 24px; align-items: center; }
+    .amap-col { display: grid; gap: 12px; }
+    .amap-node {
+      position: relative;
+      background: var(--surface);
+      border: 2px solid var(--c, var(--brand));
+      border-radius: 14px;
+      padding: 12px 14px;
+      box-shadow: 0 6px 18px -10px rgba(15,23,42,.22);
+      text-align: left;
+    }
+    .amap-node.left::after, .amap-node.right::after {
+      content: ""; position: absolute; top: 50%; width: 24px; height: 3px;
+      background: var(--c, var(--brand)); transform: translateY(-50%); border-radius: 2px;
+    }
+    .amap-node.left::after { right: -24px; }
+    .amap-node.right::after { left: -24px; }
+    .amap-node b { display: block; font-size: 13.5px; color: var(--c, var(--brand)); margin-bottom: 3px; }
+    .amap-node span { font-size: 13px; color: var(--ink); line-height: 1.45; }
+    .amap-center {
+      width: 148px; min-height: 108px;
+      background: linear-gradient(135deg, #0f172a, var(--c, var(--brand)));
+      color: #fff; border-radius: 24px; padding: 14px 12px;
+      display: grid; place-items: center; text-align: center;
+      font-weight: 800; font-size: 13px; line-height: 1.3;
+      box-shadow: 0 12px 24px -10px rgba(15,23,42,.5); z-index: 2;
+    }
+    .amap-example {
+      position: relative; background: var(--example-bg); color: var(--example-ink);
+      border: 2px dashed #0d9488; border-radius: 14px; padding: 10px 16px;
+      max-width: 560px; margin: 18px auto 0; text-align: center;
+    }
+    .amap-example::before {
+      content: ""; position: absolute; top: -18px; left: 50%;
+      width: 3px; height: 18px; background: #0d9488; transform: translateX(-50%);
+    }
+
+    /* Flashcards 3D */
+    .scene { perspective: 1200px; margin: 14px 0 18px; }
+    .flashcard {
+      position: relative; width: 100%; min-height: 290px;
+      transform-style: preserve-3d;
+      transition: transform .6s cubic-bezier(.22,.68,.2,1);
+      cursor: pointer;
+    }
+    .flashcard.flipped { transform: rotateY(180deg); }
+    .face {
+      position: absolute; inset: 0; backface-visibility: hidden;
+      border-radius: 22px; padding: 26px;
+      display: flex; flex-direction: column; justify-content: space-between;
+      border: 1px solid var(--border);
+      box-shadow: 0 16px 34px -16px rgba(15,23,42,.25);
+    }
+    .face.front { background: linear-gradient(155deg, var(--face-front-1) 0%, var(--face-front-2) 100%); }
+    .face.back {
+      transform: rotateY(180deg);
+      background: linear-gradient(155deg, var(--face-back-1) 0%, var(--face-back-2) 100%);
+      border-color: var(--face-back-border);
+      overflow-y: auto;
+    }
+    .face-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 12px; font-weight: 700; }
+    .face-q { font-size: clamp(18px, 2.2vw, 22px); font-weight: 700; line-height: 1.4; margin: 16px 0; }
+    .face-a { font-size: 14.5px; line-height: 1.6; color: var(--ink); }
+    .example-box {
+      margin-top: 12px; background: var(--example-bg); color: var(--example-ink);
+      border-left: 4px solid #0d9488; padding: 10px 14px; border-radius: 10px; font-size: 13.5px;
+    }
+
+    /* Quiz */
+    .quiz-meta { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; }
+    .streak { background: var(--streak-bg); color: var(--streak-ink); padding: 5px 12px; border-radius: 999px; font-weight: 700; font-size: 13px; }
+    .options { display: grid; gap: 10px; margin: 16px 0; }
+    .opt {
+      text-align: left; width: 100%; padding: 13px 16px;
+      border: 2px solid var(--border); background: var(--surface-2); color: var(--ink);
+      border-radius: 14px; cursor: pointer; display: flex; gap: 12px; align-items: flex-start;
+      font-size: 14.5px; transition: .15s;
+    }
+    .opt:hover:not(:disabled) { border-color: var(--brand); }
+    .opt .ltr {
+      width: 28px; height: 28px; flex: 0 0 28px; border-radius: 9px;
+      background: var(--surface); border: 1px solid var(--border);
+      display: grid; place-items: center; font-weight: 800; font-size: 13px;
+    }
+    .opt.correct { border-color: var(--ok); background: rgba(16,185,129,.14); }
+    .opt.correct .ltr { background: var(--ok); color: #fff; border-color: var(--ok); }
+    .opt.wrong { border-color: var(--bad); background: rgba(239,68,68,.14); }
+    .opt.wrong .ltr { background: var(--bad); color: #fff; border-color: var(--bad); }
+
+    .explain {
+      padding: 14px 16px; border-radius: 14px;
+      background: var(--explain-bg); border: 1px solid var(--explain-border);
+      font-size: 14px; margin-bottom: 14px;
+    }
+
+    /* Knowledge Base */
+    details.kb-item { border: 1px solid var(--border); border-radius: 14px; margin-bottom: 10px; background: var(--surface-2); overflow: hidden; }
+    details.kb-item summary { padding: 14px 16px; cursor: pointer; font-weight: 600; list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    details.kb-item summary::-webkit-details-marker { display: none; }
+    details.kb-item[open] summary { background: var(--surface); border-bottom: 1px solid var(--border); }
+    .kb-body { padding: 16px; background: var(--surface); }
+
+    /* Stats */
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin-bottom: 18px; }
+    .stat-box { padding: 16px; border-radius: 16px; border: 1px solid var(--border); background: var(--surface-2); }
+    .stat-box .num { font-size: 26px; font-weight: 800; letter-spacing: -.02em; }
+    .bar { height: 10px; border-radius: 999px; background: var(--border); overflow: hidden; margin-top: 8px; }
+    .bar > i { display: block; height: 100%; border-radius: 999px; transition: width .35s ease; }
+
+    /* Modal */
+    .modal-bg { position: fixed; inset: 0; background: rgba(15,23,42,.62); backdrop-filter: blur(5px); display: grid; place-items: center; padding: 16px; z-index: 50; }
+    .modal { background: var(--surface); border: 1px solid var(--border); border-radius: 22px; max-width: 880px; width: 100%; max-height: 90vh; overflow-y: auto; padding: 24px; box-shadow: 0 25px 60px -15px rgba(0,0,0,.55); }
+
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .spacer { flex: 1; }
+    .muted { color: var(--muted); font-size: 13px; }
+    footer { text-align: center; font-size: 12.5px; color: var(--muted); margin-top: 22px; }
+
+    @media (max-width: 720px) {
+      .hero { grid-template-columns: 1fr; }
+      .hero-right { justify-content: flex-start; }
+      .face { padding: 20px; }
+      .flashcard { min-height: 320px; }
+      .amap-grid { grid-template-columns: 1fr; gap: 12px; }
+      .amap-node.left::after, .amap-node.right::after { display: none; }
+      .amap-center { width: 100%; min-height: 74px; order: -1; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="subjects" id="subjectBar"></div>
+
+    <header class="hero">
+      <div>
+        <span class="eyebrow" id="heroEyebrow"></span>
+        <h1 id="heroTitle"></h1>
+        <p id="heroSub"></p>
+      </div>
+      <div class="hero-right">
+        <button class="theme-btn" id="themeToggle" onclick="toggleTheme()">🌙 Motyw ciemny</button>
+        <div class="ring-box">
+          <svg class="ring-svg" viewBox="0 0 64 64">
+            <circle cx="32" cy="32" r="26" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="7"/>
+            <circle id="heroRing" cx="32" cy="32" r="26" fill="none" stroke="#34d399" stroke-width="7" stroke-linecap="round" stroke-dasharray="163.36" stroke-dashoffset="163.36"/>
+          </svg>
+          <div class="ring-meta">
+            <b id="heroPct">0%</b>
+            <span id="heroCount">0 / 0</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <nav class="nav" id="nav"></nav>
+    <main id="view"></main>
+
+    <footer>
+      Postępy każdego przedmiotu i motyw zapisują się lokalnie w pamięci podręcznej przeglądarki (<code>localStorage</code>) — wiele osób może korzystać z jednego linku jednocześnie bez kolizji.
+    </footer>
+  </div>
+
+  <div id="modalRoot"></div>
+
+<script>
+const SUBJECTS = {
+  prawo: {
+    id: 'prawo',
+    name: 'Prawo sieci',
+    short: '7 rozdziałów · 25 pytań',
+    eyebrow: '⚖️ UW · Prawo mediów i sieci',
+    subtitle: 'DSA, Prawo prasowe, URT, Prawo autorskie, RODO, AI Act, Kodeks karny',
+    icon: '⚖️',
+    accent: '#2563eb',
+    lang: 'pl',
+    chaptersMeta: [
+      { color: '#2563eb', icon: '🌐' },
+      { color: '#0891b2', icon: '📰' },
+      { color: '#7c3aed', icon: '📺' },
+      { color: '#db2777', icon: '©️' },
+      { color: '#059669', icon: '🔐' },
+      { color: '#d97706', icon: '🤖' },
+      { color: '#dc2626', icon: '⚠️' }
+    ],
+    data: [
+      {"name":"DSA","questions":[
+        {"q":"Jaka jest różnica między rozporządzeniem unijnym, a dyrektywą? Jaki jest zakres dopuszczalnej regulacji Internetu przez krajowego ustawodawcę?","a":"Rozporządzenie: stosuje się bezpośrednio w każdym państwie UE. Dyrektywa: wymaga implementacji i wiąże co do celu. Regulacja krajowa: Polska może regulować kwestie niezharmonizowane oraz pozostawione państwom przez UE.","e":"RODO: kraj może obniżyć wiek zgody w określonych usługach z 16 do 13 lat."},
+        {"q":"Jakie usługi pośrednie reguluje Akt o usługach cyfrowych?","a":"Zwykły przekaz: transmisja lub dostęp do sieci. Caching: automatyczne, pośrednie i krótkotrwałe przechowywanie dla usprawnienia transmisji. Hosting: przechowywanie na żądanie użytkownika. Platforma: szczególny hosting publicznie rozpowszechniający treści.","e":"Orange; pamięć podręczna; Dropbox; YouTube."},
+        {"q":"Wskaż ogólną zasadę odpowiedzialności hostingodawcy za nielegalne treści przechowywane na jego serwerze? Wskaż wyjątki od tej zasady dotyczące odpowiedzialności za niektóre rodzaje bezprawności.","a":"Zasada ogólna (art. 6): brak wiedzy o bezprawności lub niezwłoczne usunięcie/blokada po uzyskaniu wiedzy. Odszkodowanie: także brak wiedzy o oczywistych okolicznościach bezprawności. Brak monitorowania: brak obowiązku ogólnego nadzoru. Wyjątek — prawa autorskie: starania o licencję, zapobieganie dostępności wskazanych utworów, reakcja na zgłoszenie. Wyjątek — platformy wideo: ochrona małoletnich, walka z przemocą, nienawiścią i określonymi przestępstwami.","e":"Osoba zgłasza piracki spot."},
+        {"q":"Wskaż dwa rodzaje mechanizmów, które ma obowiązek wdrożyć platforma dla użytkowników zgodnie z Aktem o usługach cyfrowych.","a":"Zgłaszanie treści (art. 16): mechanizm zgłaszania nielegalnych treści. System skarg (art. 20): wewnętrzny system skarg na decyzje platformy. Warunki skarg: bezpłatne, co najmniej 6 miesięcy, rozstrzygnięcie nie wyłącznie automatyczne.","e":"Zgłaszasz film; autor skarży decyzję o usunięciu."},
+        {"q":"Wskaż ograniczenia, jakie może nałożyć platforma na swojego użytkownika.","a":"Widoczność treści (art. 17): usunięcie, blokada lub obniżenie pozycji. Płatności: ograniczenie lub zawieszenie wypłat na rzecz użytkownika. Usługa: zawieszenie świadczenia usługi w całości lub części. Konto: zawieszenie lub zamknięcie konta (co do zasady z uzasadnieniem decyzji).","e":"Usunięcie posta; demonetyzacja; blokada live; zamknięcie konta."},
+        {"q":"Wyjaśnij pojęcia: VLOP, zwodniczy interfejs (podaj jego przykład), system rekomendacji (chronologiczny i oparty na profilowaniu), ryzyko systemowe związane z funkcjonowaniem platform.","a":"VLOP: co najmniej 45 mln średnio miesięcznie aktywnych odbiorców w UE i wyznaczenie przez Komisję. Zwodniczy interfejs: rozwiązanie projektowe manipulujące decyzjami użytkownika. System rekomendacji: chronologiczny (według czasu) lub profilowany (według cech użytkownika). Ryzyko systemowe: zagrożenia wynikające z działania platformy na skalę społeczną (obowiązek oceny i ograniczania).","e":"Trudna rezygnacja z subskrypcji; profilowany feed; masowe deepfake’i."}
+      ]},
+      {"name":"Prawo prasowe","questions":[
+        {"q":"Wskaż, kiedy serwis internetowy podlega rejestracji w sądzie okręgowym, a kiedy zgłoszeniu do wykazu prowadzonego przez Przewodniczącego KRRiT.","a":"Sąd okręgowy: rejestracja dziennika lub czasopisma internetowego. Wykaz KRRiT: zgłoszenie audiowizualnej usługi medialnej na żądanie. Wyłączenie z u.r.t.: prasa elektroniczna bez dominujących treści audiowizualnych.","e":"Portal informacyjny a katalog VOD."},
+        {"q":"Który z obowiązków redaktora naczelnego został w odrębny sposób uregulowany dla elektronicznej formy dziennika lub czasopisma?","a":"Sprostowanie: publikacja w elektronicznym dzienniku lub czasopiśmie w terminie 3 dni roboczych od otrzymania.","e":"Firma żąda sprostowania informacji w portalu."}
+      ]},
+      {"name":"Radio i telewizja","questions":[
+        {"q":"Jak ustawa o radiofonii i telewizji kwalifikuje influencerów (youtuberów, instagramerów itp.)","a":"Kwalifikacja VOD: działalność gospodarcza, publiczne audycje audiowizualne i własny katalog. Zgłoszenie: zasadniczo 14 dni przed rozpoczęciem. Podcast audio: nie jest usługą audiowizualną.","e":"Komercyjny kanał wideo a podcast audio."},
+        {"q":"Wskaż sytuację, w której influencer może zostać wykreślony z wykazu.","a":"Przesłanka: co najmniej dwa naruszenia w ciągu 12 miesięcy dot. treści szkodliwych dla małoletnich bez zabezpieczeń. Uniknięcie kary: wdrożenie wymaganych środków w wyznaczonym terminie.","e":"Powtarzające się publikacje bez zabezpieczeń wiekowych."},
+        {"q":"Wskaż treści, których rozpowszechnienie przez influencera może zostać ukarane karą pieniężną przez Przewodniczącego KRRiT.","a":"Ochrona małoletnich: treści szkodliwe bez wymaganych zabezpieczeń lub oznaczeń. Mowa nienawiści i przemoc: nawoływanie do przemocy, nienawiści, dyskryminacji lub przestępstwa terrorystycznego.","e":"Brak wymaganych oznaczeń wiekowych."},
+        {"q":"Omów krótko procedurę odwoławczą przysługującą użytkownikowi platformy udostępniania wideo w razie nałożenia na niego ograniczeń przez tę platformę (art. 47t u.r.t.).","a":"Działanie platformy: blokada treści lub (przy powtórkach mimo ostrzeżenia) ograniczenie publikacji wraz z uzasadnieniem. Skarga: odwołanie użytkownika do Przewodniczącego KRRiT. Decyzja organu: nakaz usunięcia ograniczenia albo blokady treści.","e":"Skarga użytkownika na blokadę filmu."}
+      ]},
+      {"name":"Prawo autorskie","questions":[
+        {"q":"Wymień pola eksploatacji specyficzne dla Internetu.","a":"Streaming interaktywny: udostępnianie na żądanie (np. VOD). Streaming nieinteraktywny: transmisja według programu (np. live). Downloading: pobieranie pliku na urządzenie. Wymóg umowny: umowa musi wyraźnie wymieniać pola eksploatacji (art. 41 ust. 2).","e":"Live, VOD, pobranie muzyki."},
+        {"q":"Wskaż wyjątek od zasady, iż utwór udostępniony na platformie przez „właściciela praw” może być swobodnie udostępniany przez jej użytkowników.","a":"Art. 22¹ ust. 2: zgoda dla dostawcy obejmuje użytkownika, jeśli działa bez celu zarobkowego LUB nie osiąga znaczących przychodów. Wyjątek: gdy oba warunki nie są spełnione, użytkownik nie korzysta automatycznie z tej zgody.","e":"Muzyka w sponsorowanej reklamie może wymagać osobnej licencji."},
+        {"q":"Scharakteryzuj licencję Creative Commons i wymień jej rodzaje.","a":"Charakterystyka: standardowe, gotowe licencje autorskie. Warianty w skrypcie: CC BY (uznanie autorstwa) i CC BY-NC-ND (niekomercyjnie, bez opracowań). Wszystkie 6 rodzajów: BY, BY-SA, BY-ND, BY-NC, BY-NC-SA, BY-NC-ND (SA = te same warunki).","e":"Zdjęcie CC BY w reklamie przy spełnieniu warunków."},
+        {"q":"Wymień trzy wybrane dozwolone użytki (licencje ustawowe) i wskaż warunki korzystania z nich.","a":"Użytek osobisty: krąg osób związanych osobiście. Cytat: samodzielny utwór, uzasadniony cel i zakres. Relacja aktualnych wydarzeń: zakres uzasadniony celem informacji. Warunki wspólne: autor i źródło w miarę możliwości; bez naruszania normalnej eksploatacji i słusznych interesów twórcy.","e":"Film w rodzinie; cytat spotu w analizie; relacja z wydarzenia."}
+      ]},
+      {"name":"RODO","questions":[
+        {"q":"Wyjaśnij pojęcia: dane osobowe, przetwarzanie, administrator danych osobowych, podmiot przetwarzający.","a":"Dane osobowe: informacje o zidentyfikowanej lub identyfikowalnej osobie fizycznej. Przetwarzanie: każda operacja wykonywana na danych. Administrator: ustala cele i sposoby przetwarzania. Procesor: działa w imieniu administratora.","e":"Firma i zewnętrzny procesor kadrowy."},
+        {"q":"Wymień i krótko objaśnij podstawowe zasady przetwarzania danych osobowych.","a":"Legalność i przejrzystość: zgodność z prawem, rzetelność, jawność. Cel i minimalizacja: ograniczenie celu oraz zbieranie tylko niezbędnych danych. Prawidłowość i czas: aktualność danych oraz ograniczenie przechowywania. Bezpieczeństwo i rozliczalność: integralność, poufność i zdolność wykazania zgodności.","e":"Formularz zbiera tylko potrzebne dane."},
+        {"q":"Wymień prawa przysługujące podmiotowi danych osobowych.","a":"Dostęp i korekta: informacja, dostęp, sprostowanie. Kontrola danych: usunięcie, ograniczenie, przenoszenie. Sprzeciw i automatyzacja: prawo sprzeciwu oraz niepodleganie wyłącznie automatycznym decyzjom o skutkach prawnych. Ograniczenie: wszystkie prawa mają warunki i wyjątki.","e":"Klient żąda kopii danych."},
+        {"q":"Omów procedurę egzekwowania tych praw wraz ze wskazaniem środka odwoławczego i organu, rozpatrującego ten środek.","a":"Żądanie do administratora: zasadniczo 1 miesiąc na odpowiedź. Przedłużenie: możliwe o 2 miesiące z powiadomieniem osoby. Środek odwoławczy: skarga do Prezesa UODO. Kontrola sądowa: decyzja podlega kontroli sądu administracyjnego.","e":"Brak odpowiedzi na żądanie dostępu."}
+      ]},
+      {"name":"AI Act","questions":[
+        {"q":"Omów obowiązek oznaczania wytworów AI przewidziany w akapicie pierwszym art. 50 ustęp 4 (w tym dla dzieł artystycznych, satyrycznych, fikcyjnych).","a":"Zasada (deepfake): stosujący AI ujawnia sztuczne wygenerowanie lub zmianę obrazu, dźwięku albo wideo. Wyjątek formalny: w dziełach artystycznych, twórczych, satyrycznych i fikcyjnych ujawnienie w formie niezakłócającej odbioru.","e":"Klon głosu prezentera a fikcyjny film."},
+        {"q":"Omów obowiązek oznaczania wytworów AI przewidziany w akapicie drugim art. 50 ustęp 4 oraz wyjątki od niego.","a":"Obowiązek: tekst AI informujący społeczeństwo o interesie publicznym wymaga ujawnienia. Wyjątek (warunek 1): weryfikacja przez człowieka LUB kontrola redakcyjna. Wyjątek (warunek 2): odpowiedzialność redakcyjna osoby fizycznej lub prawnej.","e":"Artykuł informacyjny AI sprawdzony przez redaktora."},
+        {"q":"Wyjaśnij pojęcia: deepfake, weryfikacja przez człowieka, kontrola redakcyjna.","a":"Deepfake: obraz, dźwięk lub film AI przypominający rzeczywistość i fałszywie wyglądający na autentyczny. Weryfikacja przez człowieka: merytoryczne sprawdzenie treści. Kontrola redakcyjna: możliwość zatwierdzenia, zmiany lub odrzucenia publikacji.","e":"Korekta literówek nie jest weryfikacją merytoryczną."}
+      ]},
+      {"name":"Kodeks karny","questions":[
+        {"q":"Wskaż czynności sprawcze popełnienia przestępstwa patostreamingu.","a":"Działanie (art. 255b): publiczne rozpowszechnianie w sieci dla korzyści majątkowej lub osobistej. Przedmiot: czyn zabroniony godzący w dobro osobiste, przemoc wobec zwierzęcia lub poniżanie osoby (nawet za zgodą). Symulacje AI: także treści mogące wywołać takie przekonanie. Kara i wyjątki: do 3 lat; wyjątki artystyczne, edukacyjne, informacyjne, prasowe, naukowe i interes publiczny.","e":"Zarabianie na publicznym rozpowszechnianiu poniżającego nagrania."},
+        {"q":"Wskaż typ kwalifikowany tego przestępstwa (surowiej karany).","a":"Przesłanka: treść przedstawia małoletniego. Zagrożenie karą: od 3 miesięcy do 5 lat pozbawienia wolności.","e":"Treść przedstawiająca poniżanie małoletniego."}
+      ]}
+    ],
+    quiz: [
+      { ch: 0, q: "Który akt prawny UE wymaga implementacji do prawa krajowego i wiąże państwa członkowskie co do celu?", opts: ["Rozporządzenie unijne", "Dyrektywa", "Decyzja wykonawcza KE", "Opinia prawna"], c: 1, exp: "Rozporządzenie stosuje się bezpośrednio, a dyrektywa wymaga wdrożenia (implementacji)." },
+      { ch: 0, q: "Jaki próg średnio miesięcznie aktywnych odbiorców w UE kwalifikuje platformę jako VLOP?", opts: ["10 mln", "25 mln", "45 mln", "100 mln"], c: 2, exp: "VLOP to co najmniej 45 mln aktywnych odbiorców miesięcznie w UE i wyznaczenie przez Komisję." },
+      { ch: 0, q: "Jak długo musi działać wewnętrzny system skarg zgodnie z art. 20 DSA?", opts: ["Co najmniej 14 dni", "Co najmniej 3 miesiące", "Co najmniej 6 miesięcy", "Co najmniej 12 miesięcy"], c: 2, exp: "Skargi w art. 20 DSA są bezpłatne, dostępne przez co najmniej 6 miesięcy." },
+      { ch: 0, q: "Czym jest 'caching' w rozumieniu DSA?", opts: ["Publicznym rozpowszechnianiem treści", "Automatycznym, pośrednim i krótkotrwałym przechowywaniem dla usprawnienia transmisji", "Długotrwałym archiwizowaniem kopii", "Profilowaniem reklamowym"], c: 1, exp: "Caching to tymczasowe przechowywanie danych w pamięci podręcznej." },
+      { ch: 1, q: "Gdzie podlega rejestracji dziennik lub czasopismo internetowe?", opts: ["W wykazie Przewodniczącego KRRiT", "W sądzie okręgowym", "W Ministerstwie Cyfryzacji", "W rejestrze UODO"], c: 1, exp: "Prasa internetowa wymaga rejestracji w sądzie okręgowym; VOD zgłasza się do KRRiT." },
+      { ch: 1, q: "W jakim terminie publikuje się sprostowanie w elektronicznym dzienniku lub czasopiśmie?", opts: ["24 godziny", "3 dni robocze od otrzymania", "7 dni kalendarzowych", "14 dni od otrzymania"], c: 1, exp: "Dla prasy elektronicznej termin wynosi 3 dni robocze od otrzymania żądania." },
+      { ch: 2, q: "Na ile dni przed rozpoczęciem działalności gospodarczej influencer VOD zasadniczo zgłasza się do KRRiT?", opts: ["7 dni", "14 dni", "30 dni", "60 dni"], c: 1, exp: "Zgłoszenie następuje zasadniczo na 14 dni przed rozpoczęciem świadczenia usługi." },
+      { ch: 2, q: "Który podmiot NIE świadczy audiowizualnej usługi medialnej na żądanie?", opts: ["Komercyjny kanał wideo", "Youtuber prowadzący działalność gospodarczą", "Autor samego podcastu audio", "Twórca wideo z katalogiem"], c: 2, exp: "Podcast wyłącznie w formie audio nie jest usługą audiowizualną." },
+      { ch: 3, q: "Które z poniższych jest polem eksploatacji specyficznym dla Internetu?", opts: ["Druk offsetowy", "Streaming interaktywny (na żądanie)", "Wypożyczenie kasety VHS", "Publiczna recytacja na żywo"], c: 1, exp: "W Internecie wyróżniamy streaming interaktywny, nieinteraktywny i downloading." },
+      { ch: 3, q: "Co oznacza skrót 'SA' w licencjach Creative Commons?", opts: ["Zakaz użycia komercyjnego", "Bez tworzenia opracowań", "Udostępnianie opracowań na tych samych warunkach", "Tylko edukacja"], c: 2, exp: "SA (ShareAlike) oznacza obowiązek stosowania tej samej licencji." },
+      { ch: 4, q: "Kto ustala cele i sposoby przetwarzania danych osobowych w RODO?", opts: ["Procesor", "Administrator danych osobowych", "Prezes UODO", "Inspektor ochrony danych"], c: 1, exp: "Administrator decyduje o celach i sposobach; procesor działa w jego imieniu." },
+      { ch: 4, q: "Do jakiego organu w Polsce wnosi się skargę w razie naruszenia RODO?", opts: ["Przewodniczącego KRRiT", "Prezesa UOKiK", "Prezesa UODO", "RPO"], c: 2, exp: "Organem nadzorczym w sprawach ochrony danych osobowych jest Prezes UODO." },
+      { ch: 5, q: "W jakiej formie ujawnia się deepfake w utworach artystycznych, satyrycznych lub fikcyjnych (art. 50 ust. 4 AI Act)?", opts: ["Nie trzeba ujawniać", "W formie niezakłócającej odbioru", "Pełnoekranowe ostrzeżenie", "Tylko w metadanych"], c: 1, exp: "Ujawnienie ma mieć formę niezakłócającą odbioru dzieła." },
+      { ch: 6, q: "Jaka jest kara za typ podstawowy patostreamingu (art. 255b k.k.)?", opts: ["Wyłącznie grzywna", "Do 1 roku", "Do 3 lat pozbawienia wolności", "3–15 lat"], c: 2, exp: "Typ podstawowy do 3 lat; typ kwalifikowany (małoletni) od 3 miesięcy do 5 lat." }
+    ]
+  },
+
+  esm: {
+    id: 'esm',
+    name: 'Europejskie systemy medialne',
+    short: '8 zjazdów · 28 pytań',
+    eyebrow: '🌍 UW · Logistyka i Administrowanie w Mediach',
+    subtitle: 'Hallin & Mancini, ekonomia, UK/USA, Niemcy/Francja, Północ/Południe, media capture, EMFA, DSA/DMA/AI Act',
+    icon: '🌍',
+    accent: '#0891b2',
+    lang: 'pl',
+    chaptersMeta: [
+      { color: '#2563eb', icon: '🧩' },
+      { color: '#059669', icon: '💰' },
+      { color: '#7c3aed', icon: '🇬🇧' },
+      { color: '#db2777', icon: '🇩🇪' },
+      { color: '#0891b2', icon: '🧭' },
+      { color: '#dc2626', icon: '🏛️' },
+      { color: '#d97706', icon: '📜' },
+      { color: '#4f46e5', icon: '🤖' }
+    ],
+    data: [
+      {"name":"Zjazd 1: Podstawy","questions":[
+        {"q":"Czym jest system medialny i czym różni się od medium?","a":"System medialny: zorganizowany układ mediów, właścicieli, odbiorców, instytucji i norm oraz relacji politycznych, prawnych, ekonomicznych i społecznych. Medium: konkretny kanał lub organizacja (gazeta, radio, TV, portal). Ekosystem cyfrowy: sieć treści, platform, algorytmów, danych, infrastruktury i twórców.","e":"TVP jest medium; polski system medialny obejmuje też stacje prywatne, KRRiT, reklamodawców, prawo i publiczność."},
+        {"q":"Jakie są cztery wymiary Hallina i Manciniego?","a":"Rozwój rynku medialnego: historyczny rozwój prasy masowej, czytelnictwo i struktura rynku. Paralelizm polityczny: odzwierciedlanie podziałów politycznych i związki z ugrupowaniami. Profesjonalizacja: autonomia dziennikarzy, etyka, standardy i samoregulacja. Rola państwa: regulacja, finansowanie, własność i wpływ instytucji publicznych.","e":"Nie myl profesjonalizacji z dyplomem ani paralelizmu z samym pisaniem o polityce."},
+        {"q":"Jakie są trzy klasyczne modele Hallina i Manciniego i ich hasła?","a":"Liberalny (RYNEK): Wielka Brytania, Irlandia; konkurencja, komercjalizacja, profesjonalizm. Demokratyczny korporacjonizm (INSTYTUCJE): Niemcy, Skandynawia; silne media publiczne, kompromis, nadzór społeczny. Spolaryzowany pluralizm (POLITYKA): Włochy, Grecja, Hiszpania, Portugalia; silniejsze związki mediów z polityką.","e":"Polska nie jest 'czwartym modelem' pierwotnej typologii."},
+        {"q":"Czym jest paralelizm polityczny?","a":"Definicja: powiązanie profilu lub instytucji medialnych z podziałami politycznymi. Pułapka egzaminacyjna: nie jest samym pisaniem o polityce ani relacjonowaniem debat.","e":"Gazeta wspierająca konkretny obóz polityczny i jego narrację."}
+      ]},
+      {"name":"Zjazd 2: Ekonomia i pluralizm","questions":[
+        {"q":"Jak działa rynek dwustronny (two-sided market) mediów?","a":"Dwie grupy: medium obsługuje jednocześnie odbiorców oraz reklamodawców. Odbiorcy: poświęcają swój ograniczony czas i uwagę. Reklamodawcy: płacą za możliwość dotarcia do odbiorców. Ekonomia uwagi: uwaga jest ograniczonym zasobem, o który konkurują redakcje i platformy.","e":"Darmowy portal informacyjny finansowany z reklam."},
+        {"q":"Jak odróżnić koncentrację horyzontalną, wertykalną, cross-media i konglomeratową?","a":"Horyzontalna (pozioma): połączenie konkurentów na tym samym poziomie rynku. Wertykalna (pionowa): połączenie etapów produkcji i dystrybucji. Cross-media: skupianie różnych rodzajów mediów w jednej grupie. Konglomeratowa: łączenie mediów z innymi branżami (telekomunikacja, finanse).","e":"TV kupuje inną TV (horyzontalna); producent kupuje VOD (wertykalna)."},
+        {"q":"Czym jest pluralizm wewnętrzny i zewnętrzny?","a":"Pluralizm wewnętrzny: różnorodność istotnych poglądów w obrębie jednego medium. Pluralizm zewnętrzny: różnorodność między mediami (niezależne redakcje i profile ideowe). Ujęcie Philipa Napoli: różnorodność źródeł, treści i ekspozycji odbiorców.","e":"Pięć gazet jednego właściciela daje różnorodność treści, ale niekoniecznie własności."},
+        {"q":"Dlaczego media publiczne i rządowe nie są synonimami?","a":"Media publiczne: realizują misję społeczną z zabezpieczeniem niezależności redakcyjnej. Media rządowe: działają jako kanał podporządkowany interesom aktualnej władzy. Klucz niezależności: nie samo finansowanie, lecz procedury powoływania władz i autonomia redakcji.","e":"Narzędzia monitoringu: EurOMo (własność) oraz MPM (ryzyko pluralizmu)."}
+      ]},
+      {"name":"Zjazd 3: UK, USA i platformy","questions":[
+        {"q":"Dlaczego model liberalny może zawierać publiczne BBC?","a":"Silna prasa komercyjna: nie wyklucza istnienia regulatorów ani mediów publicznych. Royal Charter (1927): podstawa statusu BBC jako korporacji o misji informować, edukować, dostarczać rozrywki. Ofcom: regulator komunikacji i mediów audiowizualnych.","e":"Model liberalny to dominacja rynku, a nie brak instytucji publicznych."},
+        {"q":"Na czym polega zasada due impartiality w BBC?","a":"Należyta bezstronność: obowiązek rzetelnego przedstawiania różnych perspektyw (pluralizm wewnętrzny). Pułapka: nie wymaga mechanicznie równego czasu antenowego dla każdej opinii.","e":"Ważne daty w UK: 1853, 1855, 1861 (znoszenie podatków prasowych), 1896 (Daily Mail), 1986 (Wapping)."},
+        {"q":"Jakie są filary systemu medialnego USA?","a":"Pierwsza poprawka (1791): fundamentalna ochrona wolności słowa i prasy. FCC: regulator komunikacji elektronicznej i nadawania. Fairness Doctrine (1949–1987): historyczny obowiązek dot. ważnych sporów publicznych. Section 230: zasady odpowiedzialności pośredników internetowych (nie pełna nietykalność).","e":"CNN (1980), Fox News i MSNBC (1996)."},
+        {"q":"Jak platformy cyfrowe zmieniają rolę gatekeepera?","a":"Obieg informacji: media tworzą treści, platformy pośredniczą, algorytmy sterują widocznością. Własność ≠ dotarcie: posiadanie artykułu nie oznacza kontroli nad jego dystrybucją. Gatekeeper: dawniej redaktor, dziś także platforma lub algorytm.","e":"Reuters Institute Digital News Report bada źródła newsów, zaufanie i płatności."}
+      ]},
+      {"name":"Zjazd 4: Niemcy i Francja","questions":[
+        {"q":"Co wyróżnia niemiecki system medialny (demokratyczny korporacjonizm)?","a":"Federalizm: istotne kompetencje krajów związkowych (Länder). Nadawcy publiczni: ARD (federacja regionalna) i ZDF (ogólnokrajowy, 1961). Finansowanie: Rundfunkbeitrag (opłata od gospodarstwa/firmy, nie odbiornika). Nadzór społeczny: Rundfunkrat i Fernsehrat z udziałem grup społecznych.","e":"Wyrok Adenauer-Fernsehen (1961): sprzeciw wobec telewizji rządowej na poziomie federalnym."},
+        {"q":"Jak odróżnić KEK od KEF w Niemczech?","a":"KEK: komisja badająca koncentrację na rynku telewizyjnym i nadmierną siłę opiniotwórczą. KEF: komisja oceniająca potrzeby finansowe mediów publicznych i przedstawiająca rekomendacje.","e":"Skrót pamięciowy: KEK = koncentracja; KEF = finanse."},
+        {"q":"Co orzekł Federalny Trybunał Konstytucyjny w sprawie ZDF w 2014 roku?","a":"Limit państwowy: maksymalnie jedna trzecia (1/3, czyli 33,3%) przedstawicieli związanych z państwem w odpowiednich organach nadzorczych ZDF. Cel: ograniczenie dominacji politycznej.","e":"Pułapka egzaminacyjna: nie '30% polityków', lecz maksymalnie 1/3."},
+        {"q":"Jaka jest rola ARCOM i czym wyróżnia się Francja?","a":"Model: spolaryzowany pluralizm, centralizacja i silna rola państwa. ARCOM (od 2022): regulator komunikacji audiowizualnej i cyfrowej. Media: France Télévisions (publiczne), TF1 (prywatyzacja 1987), AFP, Mediapart (subskrypcje). Prasa opinii: Le Figaro, Le Monde, Libération, L’Humanité.","e":"Afera Cahuzaca (2013): Mediapart ujawnił zagraniczne konta ministra."}
+      ]},
+      {"name":"Zjazd 5: Północ vs Południe","questions":[
+        {"q":"Co oznacza arm’s length principle i offentlighetsprincipen?","a":"Offentlighetsprincipen (Szwecja 1766 / 1949): jawność działania organów publicznych i dostęp do dokumentów urzędowych. Arm’s length principle: organizacyjne oddzielenie rozdzielania środków na media od bezpośrednich decyzji polityków. Samoregulacja: rady prasowe, standardy i sankcje reputacyjne.","e":"Nadawcy Północy: SVT (Szwecja), Yle (Finlandia), NRK (Norwegia), DR (Dania)."},
+        {"q":"Czym były lottizzazione i berluskonizm we Włoszech?","a":"Lottizzazione: historyczny partyjny podział wpływów i stanowisk w publicznym RAI. Berluskonizm: koncentracja władzy biznesowej, medialnej i politycznej wokół Silvia Berlusconiego. Klientelizm: wymiana wsparcia na koncesje, kontrakty, stanowiska lub wpływy.","e":"1994: Forza Italia wygrywa wybory; 2002: 'edykt bułgarski'."},
+        {"q":"Co pokazało zamknięcie greckiego ERT w 2013 roku?","a":"Wydarzenie (11.06.2013): grecki rząd nagle zamknął publicznego nadawcę ERT. Znaczenie: przykład instrumentalizacji i słabych zabezpieczeń instytucjonalnych mediów publicznych. Późniejszy kontekst (2021–2022): zabójstwo dziennikarza i debata o inwigilacji Predator.","e":"Klucz egzaminacyjny: kto płaci za dziennikarstwo i czego oczekuje w zamian?"}
+      ]},
+      {"name":"Zjazd 6: Polska, Węgry, Czechy","questions":[
+        {"q":"Dlaczego Polska jest nazywana systemem hybrydowym / postkomunistycznym?","a":"Cechy: współistnienie komercjalizacji zachodniego typu z silnymi powiązaniami politycznymi i słabszymi zabezpieczeniami instytucjonalnymi. Daty: 1989 (transformacja), 1990 (koniec RSW), 1992 (u.r.t.), 1997 (start TVN), 2002 (afera Rywina). Instytucje: KRRiT (organ konstytucyjny) i TVP (status, finansowanie, niezależność).","e":"Afera Rywina (2002): 17,5 mln USD w tle propozycji ustawy medialnej."},
+        {"q":"Jakie cztery kanały ma media capture?","a":"Własność: przejmowanie redakcji przez podmioty bliskie władzy. Regulator: koncesje i decyzje jako nagrody lub nacisk. Pieniądze publiczne: selektywny przydział reklam, dotacji lub kontraktów. Media publiczne: podporządkowanie nadawców interesom rządzących.","e":"Nie myl: koncentracja ≠ konflikt interesów ≠ paralelizm polityczny ≠ media capture."},
+        {"q":"Co ilustrują KESMA (Węgry) oraz MAFRA i PPF/CME (Czechy)?","a":"Węgry: 2010 (Fidesz), 2016 (zamknięcie Népszabadság), 2018 (KESMA — fundacja skupiająca ogromną liczbę tytułów). Czechy: 2013 (Babiš kupuje MAFRA — konflikt interesów), PPF/CME (konglomerat), ČT (spór 2000/2001), Denník N (subskrypcje).","e":"Na Węgrzech polityka, regulacja, pieniądze i własność wzajemnie się wzmacniają."}
+      ]},
+      {"name":"Zjazd 7: Prawo i instytucje UE","questions":[
+        {"q":"Czym różnią się UE i Rada Europy?","a":"Unia Europejska: rynek wewnętrzny, rozporządzenia i dyrektywy; sąd to TSUE. Rada Europy: prawa człowieka i standardy demokracji (EKPC); sąd to ETPC. Akty: dyrektywa wymaga wdrożenia; rozporządzenie stosuje się bezpośrednio.","e":"AVMSD to dyrektywa; EMFA to rozporządzenie (UE) 2024/1083."},
+        {"q":"Jakie zagrożenia reguluje EMFA (European Media Freedom Act)?","a":"Status: rozporządzenie (UE) 2024/1083 (weszło w życie w maju 2024, większość stosowana od 8 sierpnia 2025). Zakres: niezależność redakcyjna, ochrona źródeł i komunikacji (ograniczenia inwigilacji), niezależność i finansowanie mediów publicznych, jawność własności, ocena koncentracji pod kątem pluralizmu, przejrzyste zasady reklamy państwowej.","e":"EMFA = wolność i niezależność; AVMSD = usługi audiowizualne i VOD."},
+        {"q":"Czym różnią się MPM i EurOMo?","a":"MPM (Media Pluralism Monitor): ocenia ryzyka dla pluralizmu w 4 obszarach (Fundamental Protection, Market Plurality, Political Independence, Social Inclusiveness). EurOMo (European Media Ownership Monitor): narzędzie przejrzystości i monitoringu własności mediów.","e":"Inne źródła: Freedom House, RSF (Światowy Indeks Wolności Prasy), Reuters DNR."}
+      ]},
+      {"name":"Zjazd 8: Platformy, DSA, DMA, AI Act","questions":[
+        {"q":"Jak odróżnić DSA, DMA i AI Act?","a":"DSA (ODPOWIEDZIALNOŚĆ): obowiązki usług pośrednich i platform, zgłaszanie treści, moderacja, ryzyka systemowe. DMA (KONKURENCJA): uczciwe warunki rynku i obowiązki gatekeeperów. AI Act (SZTUCZNA INTELIGENCJA): podejście oparte na ryzyku i przejrzystość.","e":"Gatekeeper informacyjny ≠ formalnie wyznaczony gatekeeper DMA."},
+        {"q":"Jakie obowiązki prawnoautorskie wskazuje art. 53 AI Act?","a":"Modele AI ogólnego przeznaczenia (GPAI): polityka zgodności z prawem autorskim, uwzględnianie zastrzeżeń praw w zakresie eksploracji tekstu i danych (TDM) oraz publikowanie podsumowania treści użytych do trenowania.","e":"Nie oznacza to ogólnego zakazu trenowania na wszystkich materiałach prasowych."},
+        {"q":"Czym różnią się dezinformacja, misinformation i malinformation?","a":"Dezinformacja: świadome rozpowszechnianie fałszywych lub mylących treści dla określonego skutku. Misinformation: fałszywa informacja bez koniecznej intencji wprowadzenia w błąd. Malinformation: prawdziwa informacja użyta w szkodliwym kontekście.","e":"Kluczowy schemat: MEDIA → PLATFORMA → ALGORYTM → ODBIORCA."}
+      ]}
+    ],
+    quiz: [
+      { ch: 0, q: "Jakie jest hasło modelu demokratycznego korporacjonizmu według Hallina i Manciniego?", opts: ["RYNEK", "INSTYTUCJE", "POLITYKA", "TECHNOLOGIA"], c: 1, exp: "Liberalny = RYNEK, Demokratyczny korporacjonizm = INSTYTUCJE, Spolaryzowany pluralizm = POLITYKA." },
+      { ch: 0, q: "Co oznacza paralelizm polityczny?", opts: ["Samo pisanie artykułów o polityce", "Powiązanie profilu lub instytucji medialnych z podziałami politycznymi", "Posiadanie dyplomu dziennikarskiego", "Zakaz reklam politycznych"], c: 1, exp: "Paralelizm to strukturalne powiązanie mediów z podziałami politycznymi." },
+      { ch: 1, q: "Telewizja kupująca inną telewizję to przykład koncentracji:", opts: ["Wertykalnej", "Horyzontalnej (poziomej)", "Konglomeratowej", "Cross-media"], c: 1, exp: "Horyzontalna łączy konkurentów na tym samym poziomie rynku." },
+      { ch: 1, q: "Które narzędzie ocenia ryzyka dla pluralizmu szerzej niż sama własność?", opts: ["EurOMo", "MPM (Media Pluralism Monitor)", "KEF", "ARCOM"], c: 1, exp: "MPM bada 4 obszary ryzyka pluralizmu; EurOMo dotyczy przejrzystości własności." },
+      { ch: 2, q: "Która instytucja jest regulatorem komunikacji i mediów audiowizualnych w Wielkiej Brytanii?", opts: ["FCC", "ARCOM", "Ofcom", "KEK"], c: 2, exp: "Ofcom reguluje rynek w UK; FCC w USA; ARCOM we Francji." },
+      { ch: 2, q: "W którym roku uchwalono Pierwszą poprawkę do Konstytucji USA?", opts: ["1766", "1791", "1927", "1949"], c: 1, exp: "1791 — USA Pierwsza poprawka; 1766 — Szwecja wolność druku." },
+      { ch: 3, q: "Czym zajmuje się niemiecka komisja KEK?", opts: ["Potrzebami finansowymi mediów publicznych", "Koncentracją na rynku telewizyjnym i siłą opiniotwórczą", "Regulacją prasy we Francji", "Przyznawaniem koncesji w Polsce"], c: 1, exp: "KEK = koncentracja; KEF = finanse." },
+      { ch: 3, q: "Jaki maksymalny udział przedstawicieli związanych z państwem w organach ZDF wyznaczył wyrok z 2014 r.?", opts: ["10%", "25%", "1/3 (33,3%)", "50%"], c: 2, exp: "Federalny Trybunał Konstytucyjny w Karlsruhe wskazał limit maksymalnie 1/3." },
+      { ch: 3, q: "Który francuski portal śledczy finansuje się przede wszystkim subskrypcjami?", opts: ["TF1", "Le Figaro", "Mediapart", "AFP"], c: 2, exp: "Mediapart (afera Cahuzaca) opiera niezależność na modelu subskrypcyjnym." },
+      { ch: 4, q: "Co oznacza 'arm’s length principle'?", opts: ["Zakaz finansowania mediów publicznych", "Organizacyjne oddzielenie rozdziału środków od bezpośrednich decyzji polityków", "Partyjny podział stanowisk w RAI", "Cenzurę prewencyjną"], c: 1, exp: "Państwo ustanawia reguły, ale nie wybiera 'swoich' redakcji." },
+      { ch: 4, q: "Jak nazywał się historyczny partyjny podział wpływów i stanowisk w RAI?", opts: ["Berluskonizm", "Lottizzazione", "Offentlighetsprincipen", "Media capture"], c: 1, exp: "Lottizzazione oznaczała podział anten i stanowisk między obozy polityczne." },
+      { ch: 5, q: "Co symbolizuje węgierska fundacja KESMA (2018)?", opts: ["Model subskrypcyjny", "Silną koncentrację wpływów właścicielskich i politycznych", "Ochronę źródeł dziennikarskich", "System federalny"], c: 1, exp: "KESMA skupiła ogromną liczbę tytułów medialnych na Węgrzech." },
+      { ch: 5, q: "W którym roku wybuchła w Polsce afera Rywina?", opts: ["1992", "1997", "2002", "2010"], c: 2, exp: "Afera Rywina z 2002 r. dotyczyła propozycji 17,5 mln USD w tle ustawy medialnej." },
+      { ch: 6, q: "Od kiedy stosuje się większość przepisów rozporządzenia EMFA (UE) 2024/1083?", opts: ["Od maja 2024 r.", "Od 8 sierpnia 2025 r.", "Od 1 stycznia 2026 r.", "Od 2027 r."], c: 1, exp: "EMFA weszła w życie w maju 2024 r., a większość przepisów stosuje się od 8 sierpnia 2025 r." },
+      { ch: 7, q: "Jakie jest główne hasło odróżniające DMA od DSA?", opts: ["DSA = konkurencja, DMA = odpowiedzialność", "DSA = odpowiedzialność, DMA = konkurencja", "Oba dotyczą wyłącznie AI", "DMA dotyczy tylko telewizji"], c: 1, exp: "DSA = obowiązki i odpowiedzialność platform; DMA = równe warunki konkurencji." },
+      { ch: 7, q: "Prawdziwa informacja wykorzystywana w szkodliwym kontekście to:", opts: ["Misinformation", "Dezinformacja", "Malinformation", "Gatekeeping"], c: 2, exp: "Malinformation = prawda użyta w celu wyrządzenia szkody." }
+    ]
+  },
+
+  im: {
+    id: 'im',
+    name: 'Innovation Manager (EN)',
+    short: '13 topics · 50 MCQ',
+    eyebrow: '🚀 UW · Innovation Manager 2026 (EN)',
+    subtitle: 'Definitions, Oslo Manual 2018, Scale, Design Thinking, 4P, Drucker, SWOT, ACAP, Readiness Matrix & Mock Exam',
+    icon: '🚀',
+    accent: '#7c3aed',
+    lang: 'en',
+    chaptersMeta: [
+      { color: '#2563eb', icon: '💡' },
+      { color: '#0891b2', icon: '🤝' },
+      { color: '#7c3aed', icon: '⚡' },
+      { color: '#db2777', icon: '🧩' },
+      { color: '#059669', icon: '📈' },
+      { color: '#d97706', icon: '🎯' },
+      { color: '#dc2626', icon: '🔋' },
+      { color: '#4f46e5', icon: '⚙️' },
+      { color: '#0d9488', icon: '🏢' },
+      { color: '#9333ea', icon: '🧠' },
+      { color: '#e11d48', icon: '4️⃣' },
+      { color: '#ca8a04', icon: '7️⃣' },
+      { color: '#0284c7', icon: '🧭' }
+    ],
+    data: [
+      {"name":"01. Fundamentals","questions":[
+        {"q":"What three conditions define an innovation?","a":"NEW / NOVELTY: newness in context, including significant improvement. DONE / IMPLEMENTED: introduced into practice, not merely planned. ADDED VALUE: provides a benefit or addresses a need/problem.","e":"All three conditions must be met simultaneously. Invention ≠ innovation."},
+        {"q":"What is NOT innovation?","a":"NEW + DONE without VALUE: novelty (not full innovation). NEW + VALUE without DONE: creative idea. DONE + VALUE without NEW: improvement without novelty. NEW + DONE + VALUE: full innovation.","e":"An idea for an AI language-learning app is still just a creative idea until implemented."}
+      ]},
+      {"name":"02. Value & Customers","questions":[
+        {"q":"How are value, stakeholders and customer-oriented culture defined?","a":"Value: benefit, usefulness or importance perceived by a recipient; subjective and co-created (ITIL 4). Stakeholders: people/groups affected by or able to affect the organization. Customer-oriented culture: empathy, understanding expectations, aligning with context.","e":"Value need not be financial — e.g. faster contract approval or fewer revisions."}
+      ]},
+      {"name":"03. Innovation vs. Innovativeness","questions":[
+        {"q":"How do innovation and innovativeness differ?","a":"Innovation: concrete, realized outcome (implemented product/process/solution) with measurable effects. Innovativeness: characteristic, attitude, culture, openness, skills and potential to innovate.","e":"Exam trap: an innovative team may temporarily have no implemented innovations."}
+      ]},
+      {"name":"04. Types (Oslo Manual)","questions":[
+        {"q":"What are the four types of innovation according to Oslo Manual 2018?","a":"Product innovation: new/improved product or service (WHAT customers receive). Process innovation: new/improved production, delivery or management method (HOW). Organizational innovation: new workplace arrangement, method or external relationship. Marketing innovation: new promotion, pricing, distribution, packaging or design.","e":"Smart sportswear (product); CRM/automation (process); 360° appraisal (org); TikTok promo (marketing)."}
+      ]},
+      {"name":"05. Scale of Innovation","questions":[
+        {"q":"How do incremental, breakthrough and radical innovations differ?","a":"Incremental: Existing Market + Existing Technology (small, gradual improvements). Breakthrough: Existing Market + New Technology (new value proposition). Radical: New Market + New Technology (fundamental change).","e":"No separate category is assigned to New Market + Existing Technology in this lecture."}
+      ]},
+      {"name":"06. Design Thinking","questions":[
+        {"q":"What are the five stages of Design Thinking and what is an MVP?","a":"Empathy: understand user needs, emotions and motivations. Define: define the problem and value to deliver. Ideate: brainstorming and unconventional solutions. Prototype: rapid physical or digital models. Test: test with users, collect feedback and iterate. MVP: Minimum Viable Product — simplest usable version for testing key assumptions.","e":"Sequence: EMPATHIZE → DEFINE → IDEATE → PROTOTYPE → TEST."}
+      ]},
+      {"name":"07. Innovation Potential","questions":[
+        {"q":"What four areas measure organizational innovation potential?","a":"Resources: human (skills/creativity), technological (IT/infrastructure), financial (R&D budget). Processes: idea generation, selection, project management, collaboration. Organizational culture: openness to change/risk, motivation, leadership. Results: number of implementations, market share, ROI, revenue growth.","e":"Distinguish what you have (resources), how you work (processes), mindset (culture) and outcomes (results)."}
+      ]},
+      {"name":"08. Process Management","questions":[
+        {"q":"What are the seven stages of innovation process management?","a":"1. Idea generation: brainstorming, trends, consultations. 2. Evaluation & selection: potential and feasibility. 3. Collaboration: customers and partners. 4. Planning & organization: goals, resources, schedule. 5. Prototyping & testing: models and trials. 6. Implementation: market or internal deployment. 7. Monitoring & improvement: measure results.","e":"Brainstorming generates ideas; monitoring continues after implementation."}
+      ]},
+      {"name":"09. Innovation Dept (10 steps)","questions":[
+        {"q":"How do you build an innovation department (10 steps) and measure it?","a":"Steps 1–5: Define measurable goals, management commitment, innovation culture, structure (centralized/decentralized/hybrid), interdisciplinary team. Steps 6–10: Methodology (Agile/Lean/DT), processes & tools (MVP), communicate successes, external partnerships, evaluation & scaling. Indicators: KPI, ROI ((net gain / cost) × 100%), implementation time, customer impact.","e":"Start with measurable goals aligned with strategy."}
+      ]},
+      {"name":"10. Manager Competencies","questions":[
+        {"q":"What are the key competencies of an Innovation Manager?","a":"Strategic & analytical thinking: opportunities, risks, strategy. Creativity: unconventional solutions. Project management: Agile, Lean, Scrum. Communication & presentation: team buy-in. Empathy & leadership: building culture. Tech awareness: trends & tools. Tolerance for setbacks: iterations & mistakes. Proactivity: initiate change. Interdisciplinary approach: connect departments.","e":"Mapping workflows and coordinating legal/production teams builds these skills."}
+      ]},
+      {"name":"11. The 4P Model","questions":[
+        {"q":"What are the four dimensions of the 4P Innovation Model?","a":"Product: what is offered (features, design, tech). Process: how value is created and delivered (automation, lean, AI). Position: how customers perceive the offer or who it targets (rebranding, new segment). Paradigm: underlying business model or logic (sales → subscriptions, platformization).","e":"Exam trap: Position ≠ organizational; Paradigm ≠ just a new logo."}
+      ]},
+      {"name":"12. Drucker's 7 Sources","questions":[
+        {"q":"What are Peter F. Drucker's 7 sources of innovation (4 internal + 3 external)?","a":"Internal (4): unexpected events, incongruities, process needs, industry/market structure changes. External (3): demographic changes, changes in perception/mood/values, new knowledge.","e":"Always remember the 4 internal + 3 external split used in the lecture."}
+      ]},
+      {"name":"13. SWOT, ACAP & Matrix","questions":[
+        {"q":"What are SWOT, ACAP and the Innovation Readiness Matrix?","a":"SWOT: Strengths & Weaknesses (internal), Opportunities & Threats (external). ACAP (Absorptive Capacity): Acquisition (obtain), Assimilation (understand), Transformation (combine), Exploitation (apply). Readiness Matrix: Readiness × Impact (4 quadrants — High/High = attractive priority).","e":"Low readiness + high impact = breakthrough tech requiring further development."}
+      ]}
+    ],
+    quiz: [
+      { ch: 0, q: "Which of the following sets of conditions are REQUIRED for something to be considered an innovation?", opts: ["novelty + added value", "creativity + added value + idea", "done + new + added value", "execution + added value"], c: 2, exp: "Slide 13–14: Innovation = NEW + DONE + ADDED VALUE." },
+      { ch: 3, q: "Which document serves as the key international standard for defining and measuring innovation?", opts: ["Frascati Manual 2015", "ISO 56002 Innovation Management", "Oslo Manual 2018", "OECD Science Outlook"], c: 2, exp: "Slide 41: Oslo Manual 2018 (OECD / Eurostat)." },
+      { ch: 4, q: "Which type of innovation involves gradual improvements (small) to existing solutions?", opts: ["breakthrough", "radical", "incremental", "transformational"], c: 2, exp: "Slide 56–57: Incremental = small, gradual improvements." },
+      { ch: 4, q: "What type of innovation occurs when both the market and the technology are already existing?", opts: ["radical innovation", "breakthrough innovation", "incremental innovation", "experimental innovation"], c: 2, exp: "Slide 57: Existing market + existing technology = incremental." },
+      { ch: 0, q: "Which set fully defines innovation?", opts: ["Novelty + idea", "Novelty + implementation + value", "Value + analysis", "Implementation + campaign"], c: 1, exp: "Slide 13–14." },
+      { ch: 0, q: "Must a solution be a world first to satisfy the novelty condition?", opts: ["No, it may be new in its context", "Yes, it must be patented", "Yes, it must be an invention", "Yes, it must change the entire market"], c: 0, exp: "Slide 15: Novelty is context-dependent." },
+      { ch: 0, q: "A promising new idea has not been implemented. What is it?", opts: ["Radical innovation", "Process innovation", "Breakthrough innovation", "Creative idea"], c: 3, exp: "Slide 35: No implementation = creative idea." },
+      { ch: 0, q: "A new product is implemented but creates no value. What does the lecture call it?", opts: ["Innovation", "Novelty", "Innovativeness", "ACAP"], c: 1, exp: "Slide 33: NEW + DONE without VALUE = novelty." },
+      { ch: 2, q: "What does innovativeness mean?", opts: ["Potential and ability to innovate", "Only an implemented product", "Only the number of patents", "Campaign profit"], c: 0, exp: "Slide 29." },
+      { ch: 1, q: "What is the organization's objective regarding value?", opts: ["Maximizing the number of ideas", "Abandoning collaboration", "Creating value for stakeholders", "Technological development only"], c: 2, exp: "Slide 23–24." },
+      { ch: 1, q: "Which statement about value agrees with the lecture?", opts: ["Value is always monetary", "All customers perceive it identically", "It is created without customer involvement", "Value can be subjective"], c: 3, exp: "Slide 24." },
+      { ch: 3, q: "Smart sportswear in the slides exemplifies which innovation?", opts: ["Marketing", "Product", "Organizational", "Process"], c: 1, exp: "Slide 42–44." },
+      { ch: 3, q: "Automating repetitive tasks is usually which innovation?", opts: ["Process", "Marketing", "Radical", "Position"], c: 0, exp: "Slide 45–47." },
+      { ch: 3, q: "A new team collaboration system potentially represents which innovation?", opts: ["Product", "Marketing", "Always technological", "Organizational"], c: 3, exp: "Slide 48–49." },
+      { ch: 3, q: "A new promotion method using TikTok represents which innovation?", opts: ["Process", "Product", "Marketing", "Financial"], c: 2, exp: "Slide 51–55." },
+      { ch: 3, q: "Must marketing innovation be technological?", opts: ["No", "Yes, always", "Yes, in media", "Only if patented"], c: 0, exp: "Slide 53." },
+      { ch: 4, q: "What defines breakthrough innovation?", opts: ["New market + existing technology", "Existing market + new technology", "Existing market + existing technology", "New market + new technology"], c: 1, exp: "Slide 60." },
+      { ch: 4, q: "What defines radical innovation?", opts: ["New market + existing technology", "Existing market + new technology", "Existing market + existing technology", "New market + new technology"], c: 3, exp: "Slide 63." },
+      { ch: 4, q: "How does the lecture's three-type classification label new market + existing technology?", opts: ["Incremental", "Breakthrough", "No explicit category is assigned", "Radical"], c: 2, exp: "Slide 57, 60, 63." },
+      { ch: 5, q: "What is empathy in Design Thinking?", opts: ["Understanding user needs and emotions", "Implementation without testing", "Calculating ROI", "Recruitment planning"], c: 0, exp: "Slide 68." },
+      { ch: 5, q: "What does prototyping mean?", opts: ["Final market launch", "Revenue analysis", "Budget approval", "Rapidly creating a model of a solution"], c: 3, exp: "Slide 69." },
+      { ch: 5, q: "What does testing involve?", opts: ["Management assessment only", "Testing with users and gathering feedback", "Production launch only", "Advertising alone"], c: 1, exp: "Slide 69." },
+      { ch: 5, q: "What is the main purpose of brainstorming?", opts: ["Generating ideas", "Final implementation", "Calculating profit", "Determining exam grades"], c: 0, exp: "Slide 68, 83." },
+      { ch: 6, q: "Measuring innovation potential assesses an organization's ability to:", opts: ["Advertise products", "Generate ideas only", "Generate, implement and utilize innovations", "Recruit employees only"], c: 2, exp: "Slide 73." },
+      { ch: 6, q: "Employee skills and creativity belong to which resource category?", opts: ["Technological", "Human", "Financial", "Market"], c: 1, exp: "Slide 74." },
+      { ch: 6, q: "Access to IT infrastructure is primarily which resource?", opts: ["Financial", "Cultural", "Marketing", "Technological"], c: 3, exp: "Slide 74." },
+      { ch: 6, q: "An R&D budget belongs to which resource category?", opts: ["Financial", "Human", "Technological", "Customer"], c: 0, exp: "Slide 74." },
+      { ch: 6, q: "Willingness to take risks and challenge the status quo is part of:", opts: ["Market results", "Technical resources", "Organizational culture", "4P Product"], c: 2, exp: "Slide 77." },
+      { ch: 6, q: "The number of implemented processes measures:", opts: ["Creativity only", "Innovation results", "Budget only", "Human resources"], c: 1, exp: "Slide 79." },
+      { ch: 7, q: "Innovation process management should be:", opts: ["Random and secret", "Uncontrolled", "Exclusively creative", "Deliberate, structured and controlled"], c: 3, exp: "Slide 82." },
+      { ch: 7, q: "What happens during evaluation and selection?", opts: ["Promising and feasible ideas are selected", "Public relations", "Implementation without trials", "Exam grades are calculated"], c: 0, exp: "Slide 83." },
+      { ch: 5, q: "What is an MVP?", opts: ["A promotion strategy only", "The simplest product version for testing assumptions", "A radical innovation category", "An external stakeholder"], c: 1, exp: "Slide 93." },
+      { ch: 7, q: "Introducing a solution to the market or internal operations is called:", opts: ["Empathy", "Brainstorming", "Implementation", "Acquisition"], c: 2, exp: "Slide 84." },
+      { ch: 8, q: "What is the first step in building an innovation department?", opts: ["Define measurable goals", "Buy all tools", "Hire only programmers", "Print prototypes"], c: 0, exp: "Slide 87." },
+      { ch: 8, q: "Why is management commitment needed?", opts: ["It replaces testing", "It eliminates all risk", "It removes the need for a budget", "It provides support and resources"], c: 3, exp: "Slide 88." },
+      { ch: 8, q: "Which innovation department structures are listed?", opts: ["Linear only", "Centralized, decentralized and hybrid", "Network only", "Matrix only"], c: 1, exp: "Slide 90." },
+      { ch: 8, q: "Which indicators help evaluate an innovation department?", opts: ["Number of ideas only", "Number of meetings only", "KPI, ROI, implementation time and customer impact", "Number of employees only"], c: 2, exp: "Slide 96." },
+      { ch: 9, q: "What does proactivity mean for an Innovation Manager?", opts: ["Initiating change and experiments", "Avoiding all risks", "Copying competitors", "Recording working hours only"], c: 0, exp: "Slide 100." },
+      { ch: 10, q: "What does Position mean in the 4P model?", opts: ["Manufacturing", "Budget accounting", "Personnel management", "Changing offer perception or target customer segment"], c: 3, exp: "Slide 101." },
+      { ch: 10, q: "What does Paradigm mean in the 4P model?", opts: ["A new label colour", "Changing the business model or underlying logic", "Recruitment only", "Any price reduction"], c: 1, exp: "Slide 101." },
+      { ch: 11, q: "According to Drucker, a surprising success or failure is an example of:", opts: ["Unexpected events", "New knowledge", "Demographic changes", "SWOT Weaknesses"], c: 0, exp: "Slide 102." },
+      { ch: 11, q: "Migration and population ageing are examples of:", opts: ["Process needs", "Incongruities", "Demographic changes", "New knowledge"], c: 2, exp: "Slide 106." },
+      { ch: 12, q: "What does Acquisition mean in ACAP?", opts: ["Product testing", "Obtaining external knowledge", "Combining resources", "Scaling sales"], c: 1, exp: "Slide 110." },
+      { ch: 12, q: "What does Assimilation mean in ACAP?", opts: ["Launching advertising", "Budgeting", "Only obtaining information", "Analyzing and understanding new knowledge"], c: 3, exp: "Slide 110." },
+      { ch: 12, q: "What does Transformation mean in ACAP?", opts: ["Combining new knowledge with existing resources", "Only promoting ideas", "Removing a process", "Building a campaign"], c: 0, exp: "Slide 110." },
+      { ch: 12, q: "What does Exploitation mean in ACAP?", opts: ["Only finding data", "Only understanding knowledge", "Using knowledge to create new solutions", "Hiring an analyst"], c: 2, exp: "Slide 110." },
+      { ch: 12, q: "What are Strengths in SWOT?", opts: ["External threats", "Internal strengths", "External opportunities", "Internal weaknesses"], c: 1, exp: "Slide 109." },
+      { ch: 12, q: "What are Threats in SWOT?", opts: ["Internal resources", "Internal advantages", "Performance indicators", "External threats"], c: 3, exp: "Slide 109." },
+      { ch: 12, q: "High readiness, high impact describes a project that is:", opts: ["Ready to implement and highly beneficial", "Unprepared and of little benefit", "Ready but without benefit", "Conceptual and unnecessary"], c: 0, exp: "Slide 111." },
+      { ch: 1, q: "What does customer-oriented culture mean?", opts: ["Ignoring customer perceptions", "Valuing products only", "Empathy and understanding customer needs and context", "Replacing research with intuition"], c: 2, exp: "Slide 25–26." }
+    ]
+  }
+};
+
+const SUBJECT_KEY = 'akademia-active-subject';
+const THEME_KEY = 'prawo-sieci-theme';
+
+let activeSubjectId = localStorage.getItem(SUBJECT_KEY) || 'prawo';
+if (!SUBJECTS[activeSubjectId]) activeSubjectId = 'prawo';
+
+let theme = localStorage.getItem(THEME_KEY) || (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+
+let mode = 'map';
+let selectedCh = 0;
+let cardIdx = 0;
+let flipped = false;
+let query = '';
+let examIdx = 0;
+let examRevealed = false;
+let modalView = 'map';
+
+let quizPool = [];
+let quizIdx = 0;
+let quizAnswered = false;
+let quizScore = 0;
+let quizStreak = 0;
+let quizFilter = 'all';
+
+function S() { return SUBJECTS[activeSubjectId]; }
+function ALL() { return S().data.flatMap((c, ci) => c.questions.map((q, qi) => ({ ...q, id: `${ci}-${qi}`, ch: ci }))); }
+function storeKey() { return `akademia-state-${activeSubjectId}-v1`; }
+
+let state = { ratings: {}, drafts: {}, bestQuiz: 0, quizzesDone: 0 };
+function loadState() {
+  state = { ratings: {}, drafts: {}, bestQuiz: 0, quizzesDone: 0 };
+  try {
+    const saved = JSON.parse(localStorage.getItem(storeKey()));
+    if (saved && typeof saved === 'object') state = { ...state, ...saved };
+  } catch (e) {}
+}
+function save() {
+  try { localStorage.setItem(storeKey(), JSON.stringify(state)); } catch (e) {}
+  updateHeader();
+}
+
+function selectSubject(id) {
+  if (!SUBJECTS[id]) return;
+  activeSubjectId = id;
+  try { localStorage.setItem(SUBJECT_KEY, id); } catch (e) {}
+  loadState();
+  selectedCh = 0; cardIdx = 0; flipped = false; query = ''; examIdx = 0; examRevealed = false;
+  quizPool = []; quizIdx = 0; quizAnswered = false; quizScore = 0; quizStreak = 0; quizFilter = 'all';
+  if (mode === 'quiz') startQuiz('all');
+  render();
+}
+
+function applyTheme() {
+  document.documentElement.setAttribute('data-theme', theme);
+  const btn = document.getElementById('themeToggle');
+  if (btn) btn.textContent = theme === 'dark' ? '☀️ Motyw jasny' : '🌙 Motyw ciemny';
+  render();
+}
+function toggleTheme() {
+  theme = theme === 'dark' ? 'light' : 'dark';
+  try { localStorage.setItem(THEME_KEY, theme); } catch (e) {}
+  applyTheme();
+}
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+
+function updateHeader() {
+  const s = S();
+  const all = ALL();
+  const done = all.filter(q => state.ratings[q.id] === 2).length;
+  const pct = all.length ? Math.round((done / all.length) * 100) : 0;
+  $('heroEyebrow').textContent = s.eyebrow;
+  $('heroTitle').textContent = s.name;
+  $('heroSub').textContent = s.subtitle;
+  $('heroPct').textContent = pct + '%';
+  $('heroCount').textContent = `${done} / ${all.length} ${s.lang==='en'?'mastered':'opanowanych'}`;
+  const circ = 2 * Math.PI * 26;
+  $('heroRing').style.strokeDashoffset = circ * (1 - (all.length ? done / all.length : 0));
+
+  $('subjectBar').innerHTML = Object.values(SUBJECTS).map(sub => `
+    <button class="subj-btn ${sub.id===activeSubjectId?'active':''}" style="--sc:${sub.accent}" onclick="selectSubject('${sub.id}')">
+      <span class="ico">${sub.icon}</span>
+      <span><b>${esc(sub.name)}</b><small>${esc(sub.short)}</small></span>
+    </button>`).join('');
+}
+
+function setMode(m) {
+  mode = m; flipped = false; examRevealed = false;
+  if (m === 'quiz' && !quizPool.length) startQuiz('all');
+  render();
+}
+
+function rate(id, val, advance = false) {
+  state.ratings[id] = val; save();
+  if (advance) {
+    const pool = getCardPool();
+    if (cardIdx < pool.length - 1) cardIdx++;
+    flipped = false;
+  }
+  render();
+}
+
+function getCardPool() { return ALL().filter(q => q.ch === selectedCh); }
+
+function startQuiz(filter) {
+  quizFilter = filter;
+  const base = filter === 'all' ? [...S().quiz] : S().quiz.filter(x => x.ch === Number(filter));
+  quizPool = base.sort(() => Math.random() - 0.5).map(item => {
+    const indexed = item.opts.map((text, idx) => ({ text, correct: idx === item.c }));
+    indexed.sort(() => Math.random() - 0.5);
+    return { ...item, shuffled: indexed };
+  });
+  quizIdx = 0; quizAnswered = false; quizScore = 0; quizStreak = 0;
+  render();
+}
+
+function answerQuiz(i) {
+  if (quizAnswered) return;
+  quizAnswered = true;
+  const q = quizPool[quizIdx];
+  q._picked = i;
+  if (q.shuffled[i].correct) { quizScore++; quizStreak++; } else { quizStreak = 0; }
+  render();
+}
+
+function nextQuiz() {
+  if (quizIdx < quizPool.length - 1) {
+    quizIdx++; quizAnswered = false;
+  } else {
+    quizIdx++;
+    state.quizzesDone = (state.quizzesDone || 0) + 1;
+    const pct = Math.round((quizScore / quizPool.length) * 100);
+    if (pct > (state.bestQuiz || 0)) state.bestQuiz = pct;
+    save();
+  }
+  render();
+}
+
+function parseToNodes(text) {
+  const safe = String(text || '')
+    .replace(/\b(art|ust|pkt|np|m\.in|dot|tzw|k\.k|u\.r\.t|r|w|s|nr|ok|itp|itd|e\.g)\.\s+/gi, '$1.__SP__');
+  const parts = safe
+    .split(/(?<=\.)\s+|;\s*/)
+    .map(s => s.replace(/__SP__/g, ' ').trim().replace(/\.$/, ''))
+    .filter(Boolean);
+  return parts.map(p => {
+    const colon = p.indexOf(':');
+    if (colon > 0 && colon < 52) return { title: p.slice(0, colon).trim(), body: p.slice(colon + 1).trim() };
+    const words = p.split(' ');
+    if (words.length <= 6) return { title: p, body: '' };
+    return { title: words.slice(0, 3).join(' ') + '…', body: p };
+  });
+}
+
+function renderAnswerMindMap(q, chMeta) {
+  const s = S();
+  const nodes = parseToNodes(q.a);
+  const left = [], right = [];
+  nodes.forEach((n, i) => (i % 2 === 0 ? left : right).push(n));
+  const nodeHtml = (n, side) => `
+    <div class="amap-node ${side}" style="--c:${chMeta.color}">
+      <b>${esc(n.title)}</b>
+      ${n.body ? `<span>${esc(n.body)}</span>` : ''}
+    </div>`;
+  return `
+    <div class="amap-box">
+      <div class="amap-grid">
+        <div class="amap-col">${left.map(n => nodeHtml(n, 'left')).join('')}</div>
+        <div class="amap-center" style="--c:${chMeta.color}">
+          <div><div style="font-size:22px; margin-bottom:4px;">${chMeta.icon}</div>${esc(s.data[q.ch].name)}</div>
+        </div>
+        <div class="amap-col">${right.map(n => nodeHtml(n, 'right')).join('')}</div>
+      </div>
+      ${q.e ? `
+        <div class="amap-example">
+          <div style="font-size:11.5px; font-weight:800; text-transform:uppercase; letter-spacing:.04em;">💡 ${s.lang==='en'?'Example / Exam tip':'Przykład z praktyki'}</div>
+          <div style="font-size:13.5px; margin-top:3px;">${esc(q.e)}</div>
+        </div>` : ''}
+    </div>`;
+}
+
+function openQuestionModal(id) {
+  const s = S();
+  const q = ALL().find(x => x.id === id);
+  if (!q) return;
+  const m = s.chaptersMeta[q.ch];
+  const r = state.ratings[id];
+  const en = s.lang === 'en';
+  const body = modalView === 'map'
+    ? renderAnswerMindMap(q, m)
+    : `
+      <div style="background:var(--surface-2); border:1px solid ${m.color}44; border-radius:14px; padding:16px; margin-bottom:12px;">
+        <b style="color:${m.color}; font-size:12px; text-transform:uppercase;">${en?'Model answer':'Odpowiedź wzorcowa'}</b>
+        <p style="margin:6px 0 0;">${esc(q.a)}</p>
+      </div>
+      <div class="example-box"><b>💡 ${en?'Example':'Przykład z praktyki'}</b><br>${esc(q.e)}</div>`;
+  $('modalRoot').innerHTML = `
+    <div class="modal-bg" onclick="if(event.target===this) closeModal()">
+      <div class="modal">
+        <div class="actions" style="margin-bottom:12px;">
+          <span class="chip active" style="background:${m.color}">${m.icon} ${esc(s.data[q.ch].name)}</span>
+          <button class="btn ${modalView==='map'?'primary':''}" onclick="modalView='map';openQuestionModal('${id}')">🗺️ ${en?'Mind map':'Mapa'}</button>
+          <button class="btn ${modalView==='text'?'primary':''}" onclick="modalView='text';openQuestionModal('${id}')">📄 ${en?'Text':'Tekst'}</button>
+          <span class="spacer"></span>
+          <button class="btn" onclick="closeModal()">${en?'Close':'Zamknij'} ✕</button>
+        </div>
+        <h2 style="margin:0 0 14px; font-size:19px; line-height:1.35;">${esc(q.q)}</h2>
+        ${body}
+        <div class="actions" style="margin-top:14px;">
+          <button class="btn ${r===0?'bad':''}" onclick="state.ratings['${id}']=0;save();openQuestionModal('${id}')">😓 ${en?"Don't know":'Nie umiem'}</button>
+          <button class="btn ${r===1?'warn':''}" onclick="state.ratings['${id}']=1;save();openQuestionModal('${id}')">🤔 ${en?'Partially':'Częściowo'}</button>
+          <button class="btn ok ${r===2?'solid':''}" onclick="state.ratings['${id}']=2;save();openQuestionModal('${id}')">✅ ${en?'Know it':'Umiem'}</button>
+        </div>
+      </div>
+    </div>`;
+}
+function closeModal() { $('modalRoot').innerHTML = ''; render(); }
+
+function renderMindMap() {
+  const s = S();
+  const en = s.lang === 'en';
+  const all = ALL();
+  const cx = 480, cy = 265;
+  const rx = s.data.length > 9 ? 360 : 320;
+  const ry = s.data.length > 9 ? 205 : 185;
+  const nodeW = s.data.length > 9 ? 148 : 176;
+  const nodeH = s.data.length > 9 ? 48 : 58;
+  const isDark = theme === 'dark';
+  const nodeFill = isDark ? '#1e293b' : '#ffffff';
+  const nodeText = isDark ? '#f1f5f9' : '#0f172a';
+  const subText = isDark ? '#94a3b8' : '#64748b';
+
+  const nodes = s.data.map((c, i) => {
+    const angle = (-90 + (360 / s.data.length) * i) * (Math.PI / 180);
+    const x = cx + rx * Math.cos(angle);
+    const y = cy + ry * Math.sin(angle);
+    const mx = (cx + x) / 2;
+    const my = (cy + y) / 2 + (y > cy ? 14 : -14);
+    const done = all.filter(q => q.ch === i && state.ratings[q.id] === 2).length;
+    const total = c.questions.length;
+    const m = s.chaptersMeta[i % s.chaptersMeta.length];
+    const active = selectedCh === i;
+    return `
+      <path d="M ${cx} ${cy} Q ${mx} ${my} ${x} ${y}" fill="none" stroke="${m.color}" stroke-width="${active ? 5 : 2.8}" stroke-opacity="${active ? .95 : .46}" stroke-linecap="round"/>
+      <g class="mm-node" onclick="selectedCh=${i};render()">
+        <rect x="${x - nodeW/2}" y="${y - nodeH/2}" width="${nodeW}" height="${nodeH}" rx="14" fill="${active ? m.color : nodeFill}" stroke="${m.color}" stroke-width="${active ? 3 : 2}"/>
+        <text x="${x}" y="${y - 4}" text-anchor="middle" font-size="${s.data.length>9?11.5:13}" font-weight="700" fill="${active ? '#ffffff' : nodeText}">${m.icon} ${esc(c.name)}</text>
+        <text x="${x}" y="${y + 14}" text-anchor="middle" font-size="10.5" font-weight="600" fill="${active ? 'rgba(255,255,255,.92)' : subText}">${done}/${total}</text>
+      </g>`;
+  }).join('');
+
+  const ch = s.data[selectedCh];
+  const cm = s.chaptersMeta[selectedCh % s.chaptersMeta.length];
+  const listHtml = ch.questions.map((q, qi) => {
+    const id = `${selectedCh}-${qi}`;
+    const r = state.ratings[id];
+    const badge = r === 2 ? '✅' : r === 1 ? '🤔' : r === 0 ? '😓' : '○';
+    return `
+      <div class="q-tile" style="--c:${cm.color}" onclick="modalView='map';openQuestionModal('${id}')">
+        <div class="tag"><span>${en?'Question':'Pytanie'} ${qi+1} · ${en?'map':'mapa'}</span><span>${badge}</span></div>
+        <div style="font-weight:600; font-size:14px;">${esc(q.q)}</div>
+      </div>`;
+  }).join('');
+
+  return `
+    <div class="card">
+      <div class="actions" style="margin-bottom:12px;">
+        <div>
+          <h2 style="margin:0; font-size:20px;">🗺️ ${en?'Interactive Mind Map':'Interaktywna mapa myśli'}</h2>
+          <span class="muted">${en?'Click a branch, then click a question to open its visual answer map.':'Kliknij gałąź, a potem pytanie — otworzy się rozgałęziona mini-mapa odpowiedzi.'}</span>
+        </div>
+        <span class="spacer"></span>
+        <button class="btn primary" onclick="mode='cards';cardIdx=0;flipped=false;render()">${en?'Flashcards for topic →':'Fiszki z tego działu →'}</button>
+      </div>
+      <div class="mindmap-wrap">
+        <svg class="mindmap-svg" viewBox="0 0 960 530">
+          ${nodes}
+          <g>
+            <circle cx="${cx}" cy="${cy}" r="60" fill="#0f172a" stroke="${s.accent}" stroke-width="5"/>
+            <text x="${cx}" y="${cy - 4}" text-anchor="middle" font-size="22">${s.icon}</text>
+            <text x="${cx}" y="${cy + 18}" text-anchor="middle" font-size="11.5" font-weight="800" fill="#ffffff">${esc(s.name.split(' ')[0])}</text>
+          </g>
+        </svg>
+      </div>
+      <div style="margin-top:18px;">
+        <h3 style="margin:0 0 8px; color:${cm.color};">${cm.icon} ${esc(ch.name)} (${ch.questions.length})</h3>
+        <div class="mm-branch-list">${listHtml}</div>
+      </div>
+    </div>`;
+}
+
+function renderCards() {
+  const s = S();
+  const en = s.lang === 'en';
+  const pool = getCardPool();
+  const q = pool[cardIdx] || pool[0];
+  const m = s.chaptersMeta[selectedCh % s.chaptersMeta.length];
+  const r = state.ratings[q.id];
+  const chips = s.data.map((c, i) => `
+    <button class="chip ${i===selectedCh?'active':''}" style="${i===selectedCh?`background:${s.chaptersMeta[i % s.chaptersMeta.length].color}`:''}" onclick="selectedCh=${i};cardIdx=0;flipped=false;render()">
+      ${s.chaptersMeta[i % s.chaptersMeta.length].icon} ${esc(c.name)}
+    </button>`).join('');
+  return `
+    <div class="card">
+      <div class="chips">${chips}</div>
+      <div class="actions" style="margin-bottom:4px;">
+        <span class="muted">${en?'Card':'Fiszka'} <b>${cardIdx + 1}</b> / <b>${pool.length}</b> · Space = flip</span>
+        <span class="spacer"></span>
+        <span class="muted">${r===2?'✅':r===1?'🤔':r===0?'😓':'○'}</span>
+      </div>
+      <div class="scene">
+        <div class="flashcard ${flipped?'flipped':''}" onclick="flipped=!flipped;render()">
+          <div class="face front">
+            <div class="face-top"><span style="color:${m.color}">${m.icon} ${esc(s.data[selectedCh].name)}</span><span class="muted">${en?'QUESTION':'PYTANIE'}</span></div>
+            <div class="face-q">${esc(q.q)}</div>
+            <div class="muted" style="text-align:center;">👆 ${en?'Tap to flip':'Dotknij, aby obrócić'}</div>
+          </div>
+          <div class="face back">
+            <div class="face-top"><span style="color:${m.color}">${m.icon} ${en?'MODEL ANSWER':'ODPOWIEDŹ WZORCOWA'}</span><span class="muted">${en?'BACK':'TYŁ'}</span></div>
+            <div class="face-a" style="margin:12px 0;">${esc(q.a)}<div class="example-box"><b>💡 ${en?'Example':'Przykład'}</b><br>${esc(q.e)}</div></div>
+            <div class="muted" style="text-align:center;">${en?'Tap to return':'Kliknij, aby wrócić'}</div>
+          </div>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="btn" onclick="if(cardIdx>0){cardIdx--;flipped=false;render()}" ${cardIdx===0?'disabled':''}>← ${en?'Prev':'Poprzednia'}</button>
+        <span class="spacer"></span>
+        <button class="btn bad" onclick="rate('${q.id}',0,true)">😓 ${en?"Don't know":'Nie umiem'}</button>
+        <button class="btn warn" onclick="rate('${q.id}',1,true)">🤔 ${en?'Partially':'Częściowo'}</button>
+        <button class="btn ok solid" onclick="rate('${q.id}',2,true)">✅ ${en?'Know it':'Umiem'}</button>
+        <span class="spacer"></span>
+        <button class="btn" onclick="if(cardIdx<${pool.length-1}){cardIdx++;flipped=false;render()}" ${cardIdx===pool.length-1?'disabled':''}>${en?'Next':'Następna'} →</button>
+      </div>
+    </div>`;
+}
+
+function renderQuiz() {
+  const s = S();
+  const en = s.lang === 'en';
+  const filterChips = `<div class="chips">
+    <button class="chip ${quizFilter==='all'?'active':''}" style="${quizFilter==='all'?`background:${s.accent}`:''}" onclick="startQuiz('all')">🎯 ${en?'All topics':'Wszystkie'} (${s.quiz.length})</button>
+    ${s.data.map((c,i) => {
+      const cnt = s.quiz.filter(x => x.ch === i).length;
+      if (!cnt) return '';
+      return `<button class="chip ${String(quizFilter)===String(i)?'active':''}" style="${String(quizFilter)===String(i)?`background:${s.chaptersMeta[i % s.chaptersMeta.length].color}`:''}" onclick="startQuiz('${i}')">${s.chaptersMeta[i % s.chaptersMeta.length].icon} ${esc(c.name)} (${cnt})</button>`;
+    }).join('')}
+  </div>`;
+  if (quizIdx >= quizPool.length) {
+    const pct = Math.round((quizScore / quizPool.length) * 100);
+    return `
+      <div class="card" style="text-align:center;">
+        ${filterChips}
+        <div style="font-size:48px; margin:10px 0;">${pct >= 80 ? '🏆' : pct >= 50 ? '👏' : '📚'}</div>
+        <h2 style="margin:0 0 6px;">${en?'Quiz score':'Wynik quizu'}: ${quizScore} / ${quizPool.length} (${pct}%)</h2>
+        <p class="muted" style="margin-bottom:20px;">${en?'Best score':'Najlepszy wynik'}: <b>${state.bestQuiz || 0}%</b></p>
+        <button class="btn primary" onclick="startQuiz('${quizFilter}')">🔄 ${en?'Try again':'Zagraj jeszcze raz'}</button>
+      </div>`;
+  }
+  const q = quizPool[quizIdx];
+  const m = s.chaptersMeta[q.ch % s.chaptersMeta.length];
+  const letters = ['A','B','C','D'];
+  return `
+    <div class="card">
+      ${filterChips}
+      <div class="quiz-meta">
+        <span class="chip active" style="background:${m.color}">${m.icon} ${esc(s.data[q.ch].name)}</span>
+        <span class="muted"><b>${quizIdx + 1}</b> / <b>${quizPool.length}</b> · ${en?'Score':'Wynik'}: <b>${quizScore}</b></span>
+        <span class="streak">🔥 ${en?'Streak':'Seria'}: ${quizStreak}</span>
+      </div>
+      <div class="bar" style="margin-bottom:16px;"><i style="width:${((quizIdx + (quizAnswered?1:0))/quizPool.length)*100}%; background:linear-gradient(90deg, ${m.color}, ${s.accent});"></i></div>
+      <h2 style="margin:0 0 12px; font-size:20px;">${esc(q.q)}</h2>
+      <div class="options">
+        ${q.shuffled.map((o, i) => {
+          let cls = 'opt';
+          if (quizAnswered) {
+            if (o.correct) cls += ' correct';
+            else if (i === q._picked) cls += ' wrong';
+          }
+          return `<button class="${cls}" ${quizAnswered?'disabled':''} onclick="answerQuiz(${i})"><span class="ltr">${letters[i]}</span><span>${esc(o.text)}</span></button>`;
+        }).join('')}
+      </div>
+      ${quizAnswered ? `
+        <div class="explain"><b>${q.shuffled[q._picked].correct ? (en?'✅ Correct!':'✅ Świetnie!') : (en?'❌ Not quite.':'❌ Nie tym razem.')}</b> ${esc(q.exp)}</div>
+        <button class="btn primary" onclick="nextQuiz()">${quizIdx < quizPool.length - 1 ? (en?'Next question →':'Następne pytanie →') : (en?'See score →':'Zobacz wynik →')}</button>
+      ` : ''}
+    </div>`;
+}
+
+function renderLearn() {
+  const en = S().lang === 'en';
+  return `
+    <div class="card">
+      <h2 style="margin:0 0 10px;">📚 ${en?'Knowledge Base':'Baza wiedzy'} (${ALL().length})</h2>
+      <input type="text" placeholder="🔍 ${en?'Search keyword...':'Szukaj pojęcia, słowa kluczowego...'}" value="${esc(query)}" oninput="query=this.value;document.getElementById('kbList').innerHTML=buildKbList()">
+      <div id="kbList" style="margin-top:16px;">${buildKbList()}</div>
+    </div>`;
+}
+
+function buildKbList() {
+  const s = S();
+  const f = query.trim().toLowerCase();
+  const list = f ? ALL().filter(q => (q.q + ' ' + q.a + ' ' + q.e + ' ' + s.data[q.ch].name).toLowerCase().includes(f)) : ALL();
+  if (!list.length) return `<p class="muted">${s.lang==='en'?'No results.':'Brak wyników.'}</p>`;
+  return list.map(q => {
+    const m = s.chaptersMeta[q.ch % s.chaptersMeta.length];
+    const r = state.ratings[q.id];
+    return `
+      <details class="kb-item">
+        <summary><span><b style="color:${m.color}">${m.icon} ${esc(s.data[q.ch].name)}</b> · ${esc(q.q)}</span><span class="muted">${r===2?'✅':r===1?'🤔':r===0?'😓':'○'}</span></summary>
+        <div class="kb-body">
+          ${renderAnswerMindMap(q, m)}
+          <div class="actions" style="margin-top:10px;">
+            <button class="btn ${r===0?'bad':''}" onclick="state.ratings['${q.id}']=0;save();render()">😓</button>
+            <button class="btn ${r===1?'warn':''}" onclick="state.ratings['${q.id}']=1;save();render()">🤔</button>
+            <button class="btn ok ${r===2?'solid':''}" onclick="state.ratings['${q.id}']=2;save();render()">✅</button>
+          </div>
+        </div>
+      </details>`;
+  }).join('');
+}
+
+function renderExam() {
+  const s = S();
+  const en = s.lang === 'en';
+  const all = ALL();
+  const q = all[examIdx] || all[0];
+  const m = s.chaptersMeta[q.ch % s.chaptersMeta.length];
+  return `
+    <div class="card">
+      <div class="actions" style="margin-bottom:10px;">
+        <span class="chip active" style="background:${m.color}">${m.icon} ${esc(s.data[q.ch].name)}</span>
+        <span class="muted">${en?'Open question':'Pytanie otwarte'} ${examIdx + 1} / ${all.length}</span>
+      </div>
+      <h2 style="margin:0 0 12px; font-size:20px;">${esc(q.q)}</h2>
+      <textarea placeholder="${en?'Write your answer (saved locally)...':'Zapisz swoją odpowiedź (zapisuje się lokalnie)...'}" oninput="state.drafts['${q.id}']=this.value;save()">${esc(state.drafts[q.id] || '')}</textarea>
+      <div class="actions" style="margin-top:12px;">
+        <button class="btn primary" onclick="examRevealed=!examRevealed;render()">${examRevealed?(en?'Hide answer':'Ukryj odpowiedź'):(en?'Show answer':'Pokaż odpowiedź')}</button>
+        <span class="spacer"></span>
+        <button class="btn" onclick="if(examIdx>0){examIdx--;examRevealed=false;render()}" ${examIdx===0?'disabled':''}>←</button>
+        <button class="btn" onclick="if(examIdx<${all.length-1}){examIdx++;examRevealed=false;render()}" ${examIdx===all.length-1?'disabled':''}>→</button>
+      </div>
+      ${examRevealed ? `<div style="margin-top:16px;">${renderAnswerMindMap(q, m)}</div>` : ''}
+    </div>`;
+}
+
+function renderStats() {
+  const s = S();
+  const en = s.lang === 'en';
+  const all = ALL();
+  const done = all.filter(q => state.ratings[q.id] === 2).length;
+  const part = all.filter(q => state.ratings[q.id] === 1).length;
+  const hard = all.filter(q => state.ratings[q.id] === 0).length;
+  return `
+    <div class="card">
+      <h2 style="margin:0 0 14px;">📊 ${en?'Progress':'Twój postęp'} — ${esc(s.name)}</h2>
+      <div class="stats-grid">
+        <div class="stat-box"><div class="muted">${en?'Mastered':'Opanowane'}</div><div class="num" style="color:var(--ok)">${done} / ${all.length}</div></div>
+        <div class="stat-box"><div class="muted">${en?'Partially / Review':'Częściowo / Powtórka'}</div><div class="num" style="color:var(--warn)">${part} / ${hard}</div></div>
+        <div class="stat-box"><div class="muted">${en?'Best quiz':'Najlepszy quiz'}</div><div class="num" style="color:var(--brand)">${state.bestQuiz || 0}%</div></div>
+        <div class="stat-box"><div class="muted">${en?'Quizzes done':'Ukończone quizy'}</div><div class="num" style="color:var(--brand-2)">${state.quizzesDone || 0}</div></div>
+      </div>
+      ${s.data.map((c, i) => {
+        const d = all.filter(q => q.ch === i && state.ratings[q.id] === 2).length;
+        const pct = Math.round((d / c.questions.length) * 100);
+        const m = s.chaptersMeta[i % s.chaptersMeta.length];
+        return `<div style="margin-bottom:10px;">
+          <div class="actions" style="justify-content:space-between;"><span><b>${m.icon} ${esc(c.name)}</b></span><span class="muted">${d}/${c.questions.length} (${pct}%)</span></div>
+          <div class="bar"><i style="width:${pct}%; background:${m.color};"></i></div>
+        </div>`;
+      }).join('')}
+      <div class="actions" style="margin-top:18px;">
+        <button class="btn" onclick="exportState()">💾 ${en?'Export JSON':'Eksportuj JSON'}</button>
+        <button class="btn bad" onclick="if(confirm('${en?'Reset progress for this subject?':'Wyzerować postęp dla tego przedmiotu?'}')){state={ratings:{},drafts:{},bestQuiz:0,quizzesDone:0};save();render();}">🗑️ ${en?'Reset':'Wyzeruj'}</button>
+      </div>
+    </div>`;
+}
+
+function exportState() {
+  const blob = new Blob([JSON.stringify({ subject: activeSubjectId, state }, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `akademia-${activeSubjectId}-postep.json`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+function render() {
+  updateHeader();
+  const en = S().lang === 'en';
+  const tabs = [
+    ['map', en ? '🗺️ Mind Map' : '🗺️ Mapa myśli'],
+    ['cards', en ? '🃏 Flashcards' : '🃏 Fiszki 3D'],
+    ['quiz', en ? '🎯 Quiz ABCD' : '🎯 Quiz ABCD'],
+    ['learn', en ? '📚 Knowledge Base' : '📚 Baza wiedzy'],
+    ['exam', en ? '✍️ Exam' : '✍️ Egzamin'],
+    ['stats', en ? '📊 Progress' : '📊 Postęp']
+  ];
+  $('nav').innerHTML = tabs.map(([id, label]) =>
+    `<button class="${mode===id?'active':''}" onclick="setMode('${id}')">${label}</button>`
+  ).join('');
+  $('view').innerHTML =
+    mode === 'map' ? renderMindMap() :
+    mode === 'cards' ? renderCards() :
+    mode === 'quiz' ? renderQuiz() :
+    mode === 'learn' ? renderLearn() :
+    mode === 'exam' ? renderExam() :
+    renderStats();
+}
+
+document.addEventListener('keydown', e => {
+  if (mode !== 'cards' || e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+  if (e.code === 'Space') { e.preventDefault(); flipped = !flipped; render(); }
+  if (e.code === 'ArrowRight' && cardIdx < getCardPool().length - 1) { cardIdx++; flipped = false; render(); }
+  if (e.code === 'ArrowLeft' && cardIdx > 0) { cardIdx--; flipped = false; render(); }
+});
+
+loadState();
+applyTheme();
+</script>
+</body>
+</html>
