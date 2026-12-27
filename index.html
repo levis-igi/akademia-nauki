@@ -36,6 +36,9 @@
       --explain-border: #bfdbfe;
       --streak-bg: #fef3c7;
       --streak-ink: #92400e;
+      --term-bg: rgba(79, 70, 229, 0.1);
+      --term-ink: #3730a3;
+      --term-border: rgba(79, 70, 229, 0.45);
     }
 
     [data-theme="dark"] {
@@ -62,6 +65,9 @@
       --explain-border: #1d4ed8;
       --streak-bg: rgba(146, 64, 14, 0.35);
       --streak-ink: #fde68a;
+      --term-bg: rgba(129, 140, 248, 0.18);
+      --term-ink: #c7d2fe;
+      --term-border: rgba(129, 140, 248, 0.55);
     }
 
     * { box-sizing: border-box; }
@@ -78,6 +84,26 @@
     }
 
     .app { max-width: 1140px; margin: 0 auto; padding: 18px 16px 40px; }
+
+    /* Inline Glossary Links */
+    .term-link {
+      background: var(--term-bg);
+      color: var(--term-ink);
+      border: 0;
+      border-bottom: 1.5px dashed var(--term-border);
+      border-radius: 5px;
+      padding: 0 4px;
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline;
+      transition: .14s ease;
+    }
+    .term-link:hover {
+      background: var(--brand);
+      color: #fff;
+      border-bottom-color: transparent;
+    }
 
     /* Subject Switcher */
     .subjects {
@@ -326,6 +352,27 @@
       width: 3px; height: 18px; background: #0d9488; transform: translateX(-50%);
     }
 
+    /* Glossary Grid */
+    .gloss-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+    .gloss-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--gc, var(--brand));
+      border-radius: 14px;
+      padding: 14px 16px;
+      cursor: pointer;
+      transition: .16s ease;
+    }
+    .gloss-card:hover { transform: translateY(-2px); border-color: var(--gc, var(--brand)); box-shadow: 0 10px 20px -12px rgba(15,23,42,.24); }
+    .gloss-card .g-cat { font-size: 11px; font-weight: 700; text-transform: uppercase; color: var(--gc, var(--brand)); letter-spacing: .04em; margin-bottom: 4px; }
+    .gloss-card .g-term { font-size: 16px; font-weight: 800; margin-bottom: 5px; }
+    .gloss-card .g-desc { font-size: 13.5px; color: var(--ink); line-height: 1.5; }
+
     /* Flashcards 3D */
     .scene { perspective: 1200px; margin: 14px 0 18px; }
     .flashcard {
@@ -398,9 +445,17 @@
     .bar { height: 10px; border-radius: 999px; background: var(--border); overflow: hidden; margin-top: 8px; }
     .bar > i { display: block; height: 100%; border-radius: 999px; transition: width .35s ease; }
 
-    /* Modal */
+    /* Modals */
     .modal-bg { position: fixed; inset: 0; background: rgba(15,23,42,.62); backdrop-filter: blur(5px); display: grid; place-items: center; padding: 16px; z-index: 50; }
     .modal { background: var(--surface); border: 1px solid var(--border); border-radius: 22px; max-width: 880px; width: 100%; max-height: 90vh; overflow-y: auto; padding: 24px; box-shadow: 0 25px 60px -15px rgba(0,0,0,.55); }
+    .term-modal-bg { position: fixed; inset: 0; background: rgba(15,23,42,.55); backdrop-filter: blur(4px); display: grid; place-items: center; padding: 16px; z-index: 90; }
+    .term-modal {
+      background: var(--surface); border: 2px solid var(--brand); border-radius: 20px;
+      max-width: 520px; width: 100%; padding: 22px 24px;
+      box-shadow: 0 25px 60px -12px rgba(0,0,0,.55);
+      animation: popIn .16s ease-out;
+    }
+    @keyframes popIn { from { transform: scale(.94); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 
     .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     .spacer { flex: 1; }
@@ -447,13 +502,117 @@
     <main id="view"></main>
 
     <footer>
-      Postępy każdego przedmiotu i motyw zapisują się lokalnie w pamięci podręcznej przeglądarki (<code>localStorage</code>) — wiele osób może korzystać z jednego linku jednocześnie bez kolizji.
+      Podkreślone <button class="term-link" onclick="showTerm('DSA')">terminy</button> są klikalne — kliknij dowolny, aby zobaczyć krótkie wyjaśnienie w okienku pop-up.
     </footer>
   </div>
 
   <div id="modalRoot"></div>
+  <div id="termModalRoot"></div>
+
+  <!-- Jednorazowy pop-up powitalny (Disclaimer) -->
+  <div id="disclaimerModal" style="display:none; position:fixed; inset:0; background:rgba(15,23,42,.72); backdrop-filter:blur(5px); z-index:999; align-items:center; justify-content:center; padding:16px;">
+    <div style="background:var(--surface); color:var(--ink); border:2px solid var(--brand); border-radius:22px; max-width:520px; width:100%; padding:24px 26px; box-shadow:0 25px 60px -15px rgba(0,0,0,.6);">
+      <div style="font-size:28px; margin-bottom:6px;">ℹ️</div>
+      <h2 style="margin:0 0 10px; font-size:20px;">Zanim zaczniesz naukę</h2>
+      <p style="margin:0 0 10px; font-size:14.5px; line-height:1.55;">
+        Ta strona to nieoficjalny projekt do nauki, przygotowany wyłącznie na podstawie <b>notatek z zajęć i przekazanych skryptów</b>.
+      </p>
+      <p style="margin:0 0 14px; font-size:14px; line-height:1.55; color:var(--muted);">
+        Materiały nie zostały jeszcze w 100% zweryfikowane ze źródłami — mogą zdarzyć się uproszczenia, skróty myślowe albo błędy. Traktuj to jako pomoc do powtórki, a w razie wątpliwości sprawdź akty prawne lub slajdy prowadzących.
+      </p>
+      <label style="display:flex; align-items:center; gap:8px; font-size:13.5px; margin-bottom:16px; cursor:pointer;">
+        <input type="checkbox" id="disclaimerDontShow" checked>
+        <span>Nie pokazuj tego komunikatu ponownie</span>
+      </label>
+      <button class="btn primary" style="width:100%; justify-content:center; padding:12px;" onclick="closeDisclaimer()">
+        Rozumiem, przechodzę do nauki →
+      </button>
+    </div>
+  </div>
 
 <script>
+const GLOSSARY = [
+  // Regulacje UE i prawo
+  { t: "DSA", s: "prawo,esm", c: "Regulacje UE", color: "#2563eb", d: "Digital Services Act (Akt o usługach cyfrowych) — rozporządzenie UE regulujące obowiązki i odpowiedzialność usług pośrednich oraz platform internetowych (zgłaszanie nielegalnych treści, moderacja, system skarg, ryzyka systemowe)." },
+  { t: "DMA", s: "prawo,esm", c: "Regulacje UE", color: "#2563eb", d: "Digital Markets Act (Akt o rynkach cyfrowych) — rozporządzenie UE dbające o uczciwą konkurencję i nakładające ograniczenia na największe platformy wyznaczone jako gatekeeperzy." },
+  { t: "EMFA", s: "esm", c: "Regulacje UE", color: "#2563eb", d: "European Media Freedom Act — rozporządzenie (UE) 2024/1083 o wolności mediów. Chroni niezależność redakcji i źródeł dziennikarskich, wymusza jawność własności i przejrzyste zasady reklamy państwowej. Większość przepisów stosuje się od 8 sierpnia 2025 r." },
+  { t: "AVMSD", s: "esm", c: "Regulacje UE", color: "#2563eb", d: "Audiovisual Media Services Directive — unijna dyrektywa o audiowizualnych usługach medialnych. Reguluje telewizję, serwisy VOD, część obowiązków platform wideo, ochronę małoletnich, reklamy i kwoty utworów europejskich." },
+  { t: "AI Act", s: "prawo,esm", c: "Regulacje UE", color: "#2563eb", d: "Unijne rozporządzenie o sztucznej inteligencji oparte na podejściu do ryzyka. Nakłada m.in. obowiązki oznaczania treści AI (deepfake’ów) oraz politykę zgodności z prawem autorskim dla modeli ogólnego przeznaczenia (art. 53)." },
+  { t: "VLOP", s: "prawo", c: "Regulacje UE", color: "#2563eb", d: "Very Large Online Platform — bardzo duża platforma internetowa (co najmniej 45 mln średnio miesięcznie aktywnych odbiorców w UE) wyznaczona przez Komisję Europejską; podlega najsurowszym obowiązkom w DSA." },
+  { t: "RODO", s: "prawo", c: "Prawo", color: "#059669", d: "Ogólne rozporządzenie o ochronie danych osobowych (GDPR). Określa zasady legalnego przetwarzania danych, prawa osób (dostęp, sprostowanie, usunięcie, sprzeciw) i nadzór UODO." },
+  { t: "UODO", s: "prawo", c: "Instytucje", color: "#059669", d: "Prezes Urzędu Ochrony Danych Osobowych — polski organ nadzorczy rozpatrujący skargi dotyczące naruszeń RODO." },
+  { t: "u.r.t.", s: "prawo,esm", c: "Prawo", color: "#059669", d: "Ustawa z 1992 r. o radiofonii i telewizji — podstawowy polski akt regulujący działalność nadawców radiowych, telewizyjnych i usług VOD (w tym komercyjnych kanałów influencerów)." },
+  { t: "Creative Commons", s: "prawo", c: "Prawo autorskie", color: "#db2777", d: "Zestaw standardowych, gotowych licencji autorskich (BY, BY-SA, BY-ND, BY-NC, BY-NC-SA, BY-NC-ND), pozwalających twórcom jasno określić warunki korzystania z utworu." },
+  { t: "deepfake", s: "prawo,esm", c: "AI i media", color: "#d97706", d: "Wygenerowany lub zmanipulowany przez AI obraz, dźwięk albo film, który przypomina istniejące osoby, miejsca lub zdarzenia i może fałszywie sprawiać wrażenie autentycznego." },
+  { t: "patostreaming", s: "prawo", c: "Prawo karne", color: "#dc2626", d: "Przestępstwo z art. 255b k.k. polegające na publicznym rozpowszechnianiu w sieci treści przedstawiających czyn zabroniony, przemoc wobec zwierząt lub poniżanie osoby dla korzyści majątkowej lub osobistej." },
+  { t: "caching", s: "prawo", c: "Regulacje UE", color: "#2563eb", d: "Automatyczne, pośrednie i krótkotrwałe przechowywanie informacji w pamięci podręcznej wyłącznie w celu usprawnienia dalszej transmisji danych w sieci (usługa pośrednia w DSA)." },
+  { t: "VOD", s: "prawo,esm", c: "Media", color: "#7c3aed", d: "Video on Demand — audiowizualna usługa medialna na żądanie, w której użytkownik sam wybiera moment odtworzenia materiału z katalogu." },
+  { t: "Rada Europy", s: "esm", c: "Instytucje EU", color: "#0891b2", d: "Międzynarodowa organizacja niezależna od UE, skupiona na prawach człowieka i demokracji. Opracowała EKPC i nadzoruje ETPC." },
+  { t: "TSUE", s: "esm", c: "Instytucje EU", color: "#0891b2", d: "Trybunał Sprawiedliwości Unii Europejskiej (Luksemburg) — dba o jednolitą wykładnię i stosowanie prawa UE." },
+  { t: "ETPC", s: "esm", c: "Instytucje EU", color: "#0891b2", d: "Europejski Trybunał Praw Człowieka (Strasburg) — sąd Rady Europy rozpatrujący skargi na naruszenia EKPC (m.in. wolności słowa)." },
+  { t: "EKPC", s: "esm", c: "Regulacje EU", color: "#0891b2", d: "Europejska Konwencja Praw Człowieka — traktat Rady Europy gwarantujący podstawowe prawa i wolności, w tym wolność wypowiedzi." },
+
+  // Monitoring
+  { t: "EurOMo", s: "esm", c: "Monitoring", color: "#0891b2", d: "European Media Ownership Monitor — europejskie narzędzie przejrzystości monitorujące strukturę własności mediów (kto faktycznie kontroluje daną redakcję)." },
+  { t: "MPM", s: "esm", c: "Monitoring", color: "#0891b2", d: "Media Pluralism Monitor — narzędzie oceny ryzyka dla pluralizmu medialnego w 4 obszarach: Fundamental Protection, Market Plurality, Political Independence, Social Inclusiveness." },
+  { t: "RSF", s: "esm", c: "Monitoring", color: "#0891b2", d: "Reporterzy bez Granic — międzynarodowa organizacja monitorująca wolność prasy i publikująca Światowy Indeks Wolności Prasy." },
+  { t: "Freedom House", s: "esm", c: "Monitoring", color: "#0891b2", d: "Organizacja publikująca porównawcze raporty o prawach człowieka, demokracji i wolności mediów na świecie." },
+
+  // Instytucje i nadawcy
+  { t: "KRRiT", s: "prawo,esm", c: "Instytucje", color: "#7c3aed", d: "Krajowa Rada Radiofonii i Telewizji — polski konstytucyjny organ regulacyjny stojący na straży wolności słowa, prawa do informacji i interesu publicznego w radiofonii i telewizji." },
+  { t: "BBC", s: "esm", c: "Nadawcy", color: "#7c3aed", d: "British Broadcasting Corporation — brytyjski publiczny nadawca o misji: informować, edukować i dostarczać rozrywki (status korporacji od 1927 r. na mocy Royal Charter)." },
+  { t: "Royal Charter", s: "esm", c: "Prawo medialne", color: "#7c3aed", d: "Karta Królewska (od 1927 r.) — podstawa prawna statusu, misji i niezależności brytyjskiej korporacji BBC." },
+  { t: "Ofcom", s: "esm", c: "Instytucje", color: "#7c3aed", d: "Brytyjski niezależny regulator komunikacji i mediów audiowizualnych (odpowiednik polskiej KRRiT)." },
+  { t: "FCC", s: "esm", c: "Instytucje", color: "#7c3aed", d: "Federal Communications Commission — amerykański regulator komunikacji elektronicznej i nadawania." },
+  { t: "ARD", s: "esm", c: "Nadawcy", color: "#db2777", d: "Federacja niemieckich regionalnych nadawców publicznych działających na poziomie krajów związkowych (Länder)." },
+  { t: "ZDF", s: "esm", c: "Nadawcy", color: "#db2777", d: "Ogólnokrajowy niemiecki nadawca telewizji publicznej utworzony w 1961 r. W 2014 r. Trybunał w Karlsruhe ograniczył udział osób związanych z państwem w jego organach nadzorczych do maks. 1/3." },
+  { t: "KEK", s: "esm", c: "Instytucje", color: "#db2777", d: "Niemiecka komisja badająca koncentrację na rynku telewizyjnym i nadmierną siłę opiniotwórczą. Skrót pamięciowy: KEK = koncentracja." },
+  { t: "KEF", s: "esm", c: "Instytucje", color: "#db2777", d: "Niemiecka komisja oceniająca potrzeby finansowe mediów publicznych i rekomendująca wysokość opłaty. Skrót pamięciowy: KEF = finanse." },
+  { t: "Rundfunkbeitrag", s: "esm", c: "Finansowanie", color: "#db2777", d: "Niemiecka opłata służąca finansowaniu mediów publicznych, pobierana od gospodarstwa domowego lub miejsca działalności (niezależnie od posiadania odbiornika)." },
+  { t: "ARCOM", s: "esm", c: "Instytucje", color: "#db2777", d: "Francuski regulator komunikacji audiowizualnej i cyfrowej działający od 2022 r." },
+  { t: "TF1", s: "esm", c: "Nadawcy", color: "#db2777", d: "Największy francuski nadawca komercyjny, sprywatyzowany w 1987 r." },
+  { t: "Mediapart", s: "esm", c: "Media", color: "#db2777", d: "Francuski portal śledczy finansowany przede wszystkim subskrypcjami (ujawnił aferę Cahuzaca w 2013 r.)." },
+  { t: "AFP", s: "esm", c: "Agencje", color: "#db2777", d: "Agence France-Presse — duża międzynarodowa agencja informacyjna z Francji." },
+  { t: "SVT", s: "esm", c: "Nadawcy", color: "#0891b2", d: "Szwedzka telewizja publiczna finansowana ze środków publicznych." },
+  { t: "Yle", s: "esm", c: "Nadawcy", color: "#0891b2", d: "Fiński publiczny nadawca finansowany ze specjalnego podatku medialnego." },
+  { t: "NRK", s: "esm", c: "Nadawcy", color: "#0891b2", d: "Norweski nadawca publiczny (znany m.in. ze Slow TV i serialu Skam)." },
+  { t: "DR", s: "esm", c: "Nadawcy", color: "#0891b2", d: "Duński publiczny nadawca radiowo-telewizyjny." },
+  { t: "RAI", s: "esm", c: "Nadawcy", color: "#dc2626", d: "Włoski publiczny nadawca radiowo-telewizyjny, w którym historycznie występowała lottizzazione (partyjny podział stanowisk i wpływów)." },
+  { t: "ERT", s: "esm", c: "Nadawcy", color: "#dc2626", d: "Grecki nadawca publiczny, nagle zamknięty przez rząd 11 czerwca 2013 r. jako symbol instrumentalizacji mediów." },
+  { t: "KESMA", s: "esm", c: "Media capture", color: "#dc2626", d: "Węgierska fundacja utworzona w 2018 r., skupiająca ogromną liczbę tytułów medialnych bliskich rządowi — symbol koncentracji wpływów." },
+  { t: "MAFRA", s: "esm", c: "Media capture", color: "#dc2626", d: "Czeska grupa medialna przejęta w 2013 r. przez przedsiębiorcę i polityka Andreja Babiša — przykład konfliktu interesów." },
+  { t: "PPF/CME", s: "esm", c: "Koncentracja", color: "#dc2626", d: "Duży czeski konglomerat, w którym media współistnieją z interesami spoza branży medialnej." },
+
+  // Pojęcia i teorie (ESM)
+  { t: "Philip Napoli", s: "esm", c: "Teoria mediów", color: "#059669", d: "Badacz mediów, który rozróżnia pluralizm (różnorodność) na 3 poziomach: źródeł (własności), treści (poglądów) oraz ekspozycji odbiorców. Pięć gazet jednego właściciela może dawać różnorodność treści, ale nie źródeł." },
+  { t: "due impartiality", s: "esm", c: "Teoria mediów", color: "#7c3aed", d: "Należyta bezstronność (zasada BBC) — rzetelne przedstawianie różnych istotnych perspektyw. Nie oznacza mechanicznie równego czasu antenowego dla każdej opinii." },
+  { t: "Fairness Doctrine", s: "esm", c: "Historia mediów", color: "#7c3aed", d: "Historyczna zasada w USA (1949–1987) nakładająca na nadawców obowiązek poruszania ważnych sporów publicznych i prezentowania różnych punktów widzenia." },
+  { t: "Section 230", s: "esm", c: "Prawo USA", color: "#7c3aed", d: "Amerykańska regulacja określająca zasady odpowiedzialności pośredników internetowych za treści osób trzecich (nie stanowi jednak całkowitej nietykalności platform)." },
+  { t: "offentlighetsprincipen", s: "esm", c: "Skandynawia", color: "#0891b2", d: "Szwedzka zasada jawności działania organów publicznych i dostępu do dokumentów urzędowych (z ustawowymi wyjątkami)." },
+  { t: "arm’s length principle", s: "esm", c: "Skandynawia", color: "#0891b2", d: "Organizacyjne oddzielenie rozdzielania środków na media od bezpośrednich decyzji polityków — państwo ustanawia reguły, ale nie wybiera „swoich” redakcji." },
+  { t: "lottizzazione", s: "esm", c: "Włochy", color: "#dc2626", d: "Historyczny, partyjny podział wpływów, anten i stanowisk we włoskim publicznym nadawcy RAI między różne obozy polityczne." },
+  { t: "berluskonizm", s: "esm", c: "Włochy", color: "#dc2626", d: "Koncentracja władzy biznesowej, medialnej i politycznej wokół Silvia Berlusconiego (właściciel mediów prywatnych i premier)." },
+  { t: "klientelizm", s: "esm", c: "Teoria mediów", color: "#dc2626", d: "System wymiany wsparcia na korzyści: koncesje, kontrakty, stanowiska lub wpływy polityczne." },
+  { t: "media capture", s: "esm", c: "Media capture", color: "#dc2626", d: "Proces podporządkowywania mediów wpływom politycznym lub innym interesom (kanały: własność, regulator, pieniądze publiczne, media publiczne)." },
+  { t: "gatekeeper", s: "esm", c: "Platformy", color: "#4f46e5", d: "Podmiot lub mechanizm decydujący o dostępie do informacji (dawniej redaktor, dziś również platforma lub algorytm). W DMA oznacza też formalnie wyznaczoną wielką platformę." },
+  { t: "1853", s: "esm", c: "Daty UK", color: "#7c3aed", d: "Wielka Brytania: zniesienie podatku od ogłoszeń prasowych (ułatwienie rozwoju prasy masowej)." },
+  { t: "1855", s: "esm", c: "Daty UK", color: "#7c3aed", d: "Wielka Brytania: zniesienie opłaty stemplowej od gazet." },
+  { t: "1861", s: "esm", c: "Daty UK", color: "#7c3aed", d: "Wielka Brytania: zniesienie podatku od papieru." },
+  { t: "Daily Mail", s: "esm", c: "Daty UK", color: "#7c3aed", d: "Rok 1896 — start dziennika Daily Mail w Wielkiej Brytanii, symbol narodzin nowoczesnej prasy masowej." },
+  { t: "Wapping", s: "esm", c: "Daty UK", color: "#7c3aed", d: "Rok 1986 — spory pracownicze i gwałtowna modernizacja technologii prasowej (cyfrowy skład) w londyńskiej dzielnicy Wapping." },
+
+  // Innovation Manager (EN)
+  { t: "Oslo Manual 2018", s: "im", c: "Standards", color: "#7c3aed", d: "International standard published by OECD / Eurostat for defining and measuring innovation (4 types: product, process, organizational, marketing)." },
+  { t: "MVP", s: "im", c: "Design Thinking", color: "#d97706", d: "Minimum Viable Product — the simplest usable version of a solution created to test key assumptions with users before full implementation." },
+  { t: "ACAP", s: "im", c: "Strategy", color: "#0284c7", d: "Absorptive Capacity — an organization's ability to identify, understand, combine and apply external knowledge across 4 phases: Acquisition, Assimilation, Transformation, Exploitation." },
+  { t: "KPI", s: "im", c: "Metrics", color: "#059669", d: "Key Performance Indicator — a measurable value showing progress towards a strategic goal (e.g. average implementation time or number of tested ideas)." },
+  { t: "ROI", s: "im", c: "Metrics", color: "#059669", d: "Return on Investment — financial return relative to investment cost: (net investment gain / investment cost) × 100%." },
+  { t: "SWOT", s: "im", c: "Strategy", color: "#0284c7", d: "Strategic analysis framework: Strengths & Weaknesses (internal factors), Opportunities & Threats (external factors)." },
+  { t: "CRM", s: "im", c: "Tools", color: "#4f46e5", d: "Customer Relationship Management — system used to manage customer interactions, data and workflows (classic example of process innovation)." },
+  { t: "R&D", s: "im", c: "Resources", color: "#dc2626", d: "Research and Development — activities and budget dedicated to creating new knowledge, products and processes." },
+  { t: "ITIL 4", s: "im", c: "Value", color: "#0891b2", d: "Service management framework referenced in the lecture to highlight that value is co-created between provider and recipient." }
+];
+
 const SUBJECTS = {
   prawo: {
     id: 'prawo',
@@ -561,7 +720,7 @@ const SUBJECTS = {
       {"name":"Zjazd 2: Ekonomia i pluralizm","questions":[
         {"q":"Jak działa rynek dwustronny (two-sided market) mediów?","a":"Dwie grupy: medium obsługuje jednocześnie odbiorców oraz reklamodawców. Odbiorcy: poświęcają swój ograniczony czas i uwagę. Reklamodawcy: płacą za możliwość dotarcia do odbiorców. Ekonomia uwagi: uwaga jest ograniczonym zasobem, o który konkurują redakcje i platformy.","e":"Darmowy portal informacyjny finansowany z reklam."},
         {"q":"Jak odróżnić koncentrację horyzontalną, wertykalną, cross-media i konglomeratową?","a":"Horyzontalna (pozioma): połączenie konkurentów na tym samym poziomie rynku. Wertykalna (pionowa): połączenie etapów produkcji i dystrybucji. Cross-media: skupianie różnych rodzajów mediów w jednej grupie. Konglomeratowa: łączenie mediów z innymi branżami (telekomunikacja, finanse).","e":"TV kupuje inną TV (horyzontalna); producent kupuje VOD (wertykalna)."},
-        {"q":"Czym jest pluralizm wewnętrzny i zewnętrzny?","a":"Pluralizm wewnętrzny: różnorodność istotnych poglądów w obrębie jednego medium. Pluralizm zewnętrzny: różnorodność między mediami (niezależne redakcje i profile ideowe). Ujęcie Philipa Napoli: różnorodność źródeł, treści i ekspozycji odbiorców.","e":"Pięć gazet jednego właściciela daje różnorodność treści, ale niekoniecznie własności."},
+        {"q":"Czym jest pluralizm wewnętrzny i zewnętrzny?","a":"Pluralizm wewnętrzny: różnorodność istotnych poglądów w obrębie jednego medium. Pluralizm zewnętrzny: różnorodność między mediami (niezależne redakcje i profile ideowe). Ujęcie Philip Napoli: różnorodność źródeł, treści i ekspozycji odbiorców.","e":"Pięć gazet jednego właściciela daje różnorodność treści, ale niekoniecznie własności."},
         {"q":"Dlaczego media publiczne i rządowe nie są synonimami?","a":"Media publiczne: realizują misję społeczną z zabezpieczeniem niezależności redakcyjnej. Media rządowe: działają jako kanał podporządkowany interesom aktualnej władzy. Klucz niezależności: nie samo finansowanie, lecz procedury powoływania władz i autonomia redakcji.","e":"Narzędzia monitoringu: EurOMo (własność) oraz MPM (ryzyko pluralizmu)."}
       ]},
       {"name":"Zjazd 3: UK, USA i platformy","questions":[
@@ -577,8 +736,8 @@ const SUBJECTS = {
         {"q":"Jaka jest rola ARCOM i czym wyróżnia się Francja?","a":"Model: spolaryzowany pluralizm, centralizacja i silna rola państwa. ARCOM (od 2022): regulator komunikacji audiowizualnej i cyfrowej. Media: France Télévisions (publiczne), TF1 (prywatyzacja 1987), AFP, Mediapart (subskrypcje). Prasa opinii: Le Figaro, Le Monde, Libération, L’Humanité.","e":"Afera Cahuzaca (2013): Mediapart ujawnił zagraniczne konta ministra."}
       ]},
       {"name":"Zjazd 5: Północ vs Południe","questions":[
-        {"q":"Co oznacza arm’s length principle i offentlighetsprincipen?","a":"Offentlighetsprincipen (Szwecja 1766 / 1949): jawność działania organów publicznych i dostęp do dokumentów urzędowych. Arm’s length principle: organizacyjne oddzielenie rozdzielania środków na media od bezpośrednich decyzji polityków. Samoregulacja: rady prasowe, standardy i sankcje reputacyjne.","e":"Nadawcy Północy: SVT (Szwecja), Yle (Finlandia), NRK (Norwegia), DR (Dania)."},
-        {"q":"Czym były lottizzazione i berluskonizm we Włoszech?","a":"Lottizzazione: historyczny partyjny podział wpływów i stanowisk w publicznym RAI. Berluskonizm: koncentracja władzy biznesowej, medialnej i politycznej wokół Silvia Berlusconiego. Klientelizm: wymiana wsparcia na koncesje, kontrakty, stanowiska lub wpływy.","e":"1994: Forza Italia wygrywa wybory; 2002: 'edykt bułgarski'."},
+        {"q":"Co oznacza arm’s length principle i offentlighetsprincipen?","a":"offentlighetsprincipen (Szwecja 1766 / 1949): jawność działania organów publicznych i dostęp do dokumentów urzędowych. arm’s length principle: organizacyjne oddzielenie rozdzielania środków na media od bezpośrednich decyzji polityków. Samoregulacja: rady prasowe, standardy i sankcje reputacyjne.","e":"Nadawcy Północy: SVT (Szwecja), Yle (Finlandia), NRK (Norwegia), DR (Dania)."},
+        {"q":"Czym były lottizzazione i berluskonizm we Włoszech?","a":"lottizzazione: historyczny partyjny podział wpływów i stanowisk w publicznym RAI. berluskonizm: koncentracja władzy biznesowej, medialnej i politycznej wokół Silvia Berlusconiego. klientelizm: wymiana wsparcia na koncesje, kontrakty, stanowiska lub wpływy.","e":"1994: Forza Italia wygrywa wybory; 2002: 'edykt bułgarski'."},
         {"q":"Co pokazało zamknięcie greckiego ERT w 2013 roku?","a":"Wydarzenie (11.06.2013): grecki rząd nagle zamknął publicznego nadawcę ERT. Znaczenie: przykład instrumentalizacji i słabych zabezpieczeń instytucjonalnych mediów publicznych. Późniejszy kontekst (2021–2022): zabójstwo dziennikarza i debata o inwigilacji Predator.","e":"Klucz egzaminacyjny: kto płaci za dziennikarstwo i czego oczekuje w zamian?"}
       ]},
       {"name":"Zjazd 6: Polska, Węgry, Czechy","questions":[
@@ -592,7 +751,7 @@ const SUBJECTS = {
         {"q":"Czym różnią się MPM i EurOMo?","a":"MPM (Media Pluralism Monitor): ocenia ryzyka dla pluralizmu w 4 obszarach (Fundamental Protection, Market Plurality, Political Independence, Social Inclusiveness). EurOMo (European Media Ownership Monitor): narzędzie przejrzystości i monitoringu własności mediów.","e":"Inne źródła: Freedom House, RSF (Światowy Indeks Wolności Prasy), Reuters DNR."}
       ]},
       {"name":"Zjazd 8: Platformy, DSA, DMA, AI Act","questions":[
-        {"q":"Jak odróżnić DSA, DMA i AI Act?","a":"DSA (ODPOWIEDZIALNOŚĆ): obowiązki usług pośrednich i platform, zgłaszanie treści, moderacja, ryzyka systemowe. DMA (KONKURENCJA): uczciwe warunki rynku i obowiązki gatekeeperów. AI Act (SZTUCZNA INTELIGENCJA): podejście oparte na ryzyku i przejrzystość.","e":"Gatekeeper informacyjny ≠ formalnie wyznaczony gatekeeper DMA."},
+        {"q":"Jak odróżnić DSA, DMA i AI Act?","a":"DSA (ODPOWIEDZIALNOŚĆ): obowiązki usług pośrednich i platform, zgłaszanie treści, moderacja, ryzyka systemowe. DMA (KONKURENCJA): uczciwe warunki rynku i obowiązki gatekeeperów. AI Act (SZTUCZNA INTELIGENCJA): podejście oparte na ryzyku i przejrzystość.","e":"gatekeeper informacyjny ≠ formalnie wyznaczony gatekeeper DMA."},
         {"q":"Jakie obowiązki prawnoautorskie wskazuje art. 53 AI Act?","a":"Modele AI ogólnego przeznaczenia (GPAI): polityka zgodności z prawem autorskim, uwzględnianie zastrzeżeń praw w zakresie eksploracji tekstu i danych (TDM) oraz publikowanie podsumowania treści użytych do trenowania.","e":"Nie oznacza to ogólnego zakazu trenowania na wszystkich materiałach prasowych."},
         {"q":"Czym różnią się dezinformacja, misinformation i malinformation?","a":"Dezinformacja: świadome rozpowszechnianie fałszywych lub mylących treści dla określonego skutku. Misinformation: fałszywa informacja bez koniecznej intencji wprowadzenia w błąd. Malinformation: prawdziwa informacja użyta w szkodliwym kontekście.","e":"Kluczowy schemat: MEDIA → PLATFORMA → ALGORYTM → ODBIORCA."}
       ]}
@@ -608,12 +767,12 @@ const SUBJECTS = {
       { ch: 3, q: "Jaki maksymalny udział przedstawicieli związanych z państwem w organach ZDF wyznaczył wyrok z 2014 r.?", opts: ["10%", "25%", "1/3 (33,3%)", "50%"], c: 2, exp: "Federalny Trybunał Konstytucyjny w Karlsruhe wskazał limit maksymalnie 1/3." },
       { ch: 3, q: "Który francuski portal śledczy finansuje się przede wszystkim subskrypcjami?", opts: ["TF1", "Le Figaro", "Mediapart", "AFP"], c: 2, exp: "Mediapart (afera Cahuzaca) opiera niezależność na modelu subskrypcyjnym." },
       { ch: 4, q: "Co oznacza 'arm’s length principle'?", opts: ["Zakaz finansowania mediów publicznych", "Organizacyjne oddzielenie rozdziału środków od bezpośrednich decyzji polityków", "Partyjny podział stanowisk w RAI", "Cenzurę prewencyjną"], c: 1, exp: "Państwo ustanawia reguły, ale nie wybiera 'swoich' redakcji." },
-      { ch: 4, q: "Jak nazywał się historyczny partyjny podział wpływów i stanowisk w RAI?", opts: ["Berluskonizm", "Lottizzazione", "Offentlighetsprincipen", "Media capture"], c: 1, exp: "Lottizzazione oznaczała podział anten i stanowisk między obozy polityczne." },
+      { ch: 4, q: "Jak nazywał się historyczny partyjny podział wpływów i stanowisk w RAI?", opts: ["berluskonizm", "lottizzazione", "offentlighetsprincipen", "media capture"], c: 1, exp: "lottizzazione oznaczała podział anten i stanowisk między obozy polityczne." },
       { ch: 5, q: "Co symbolizuje węgierska fundacja KESMA (2018)?", opts: ["Model subskrypcyjny", "Silną koncentrację wpływów właścicielskich i politycznych", "Ochronę źródeł dziennikarskich", "System federalny"], c: 1, exp: "KESMA skupiła ogromną liczbę tytułów medialnych na Węgrzech." },
       { ch: 5, q: "W którym roku wybuchła w Polsce afera Rywina?", opts: ["1992", "1997", "2002", "2010"], c: 2, exp: "Afera Rywina z 2002 r. dotyczyła propozycji 17,5 mln USD w tle ustawy medialnej." },
       { ch: 6, q: "Od kiedy stosuje się większość przepisów rozporządzenia EMFA (UE) 2024/1083?", opts: ["Od maja 2024 r.", "Od 8 sierpnia 2025 r.", "Od 1 stycznia 2026 r.", "Od 2027 r."], c: 1, exp: "EMFA weszła w życie w maju 2024 r., a większość przepisów stosuje się od 8 sierpnia 2025 r." },
       { ch: 7, q: "Jakie jest główne hasło odróżniające DMA od DSA?", opts: ["DSA = konkurencja, DMA = odpowiedzialność", "DSA = odpowiedzialność, DMA = konkurencja", "Oba dotyczą wyłącznie AI", "DMA dotyczy tylko telewizji"], c: 1, exp: "DSA = obowiązki i odpowiedzialność platform; DMA = równe warunki konkurencji." },
-      { ch: 7, q: "Prawdziwa informacja wykorzystywana w szkodliwym kontekście to:", opts: ["Misinformation", "Dezinformacja", "Malinformation", "Gatekeeping"], c: 2, exp: "Malinformation = prawda użyta w celu wyrządzenia szkody." }
+      { ch: 7, q: "Prawdziwa informacja wykorzystywana w szkodliwym kontekście to:", opts: ["Misinformation", "Dezinformacja", "Malinformation", "gatekeeper"], c: 2, exp: "Malinformation = prawda użyta w celu wyrządzenia szkody." }
     ]
   },
 
@@ -751,6 +910,7 @@ let selectedCh = 0;
 let cardIdx = 0;
 let flipped = false;
 let query = '';
+let glossQuery = '';
 let examIdx = 0;
 let examRevealed = false;
 let modalView = 'map';
@@ -784,7 +944,7 @@ function selectSubject(id) {
   activeSubjectId = id;
   try { localStorage.setItem(SUBJECT_KEY, id); } catch (e) {}
   loadState();
-  selectedCh = 0; cardIdx = 0; flipped = false; query = ''; examIdx = 0; examRevealed = false;
+  selectedCh = 0; cardIdx = 0; flipped = false; query = ''; glossQuery = ''; examIdx = 0; examRevealed = false;
   quizPool = []; quizIdx = 0; quizAnswered = false; quizScore = 0; quizStreak = 0; quizFilter = 'all';
   if (mode === 'quiz') startQuiz('all');
   render();
@@ -804,6 +964,45 @@ function toggleTheme() {
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+const reEsc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+// Automatic clickable glossary hyperlinks
+const SORTED_TERMS = [...GLOSSARY].sort((a, b) => b.t.length - a.t.length);
+const TERM_MAP = Object.fromEntries(GLOSSARY.map(g => [g.t.toLowerCase(), g]));
+const TERM_REGEX = new RegExp(`(?<![\\p{L}\\p{N}])(${SORTED_TERMS.map(g => reEsc(g.t)).join('|')})(?![\\p{L}\\p{N}])`, 'giu');
+
+function linkify(text) {
+  return esc(text).replace(TERM_REGEX, m => {
+    const g = TERM_MAP[m.toLowerCase()];
+    if (!g) return m;
+    const safeT = g.t.replace(/'/g, "\\'");
+    return `<button type="button" class="term-link" onclick="event.stopPropagation();showTerm('${safeT}')">${m}</button>`;
+  });
+}
+
+function showTerm(term) {
+  const g = TERM_MAP[String(term).toLowerCase()];
+  if (!g) return;
+  const en = S().lang === 'en';
+  $('termModalRoot').innerHTML = `
+    <div class="term-modal-bg" onclick="if(event.target===this) closeTerm()">
+      <div class="term-modal" style="border-color:${g.color}">
+        <div class="actions" style="margin-bottom:8px;">
+          <span class="chip active" style="background:${g.color}">${esc(g.c)}</span>
+          <span class="spacer"></span>
+          <button class="btn" onclick="closeTerm()">✕</button>
+        </div>
+        <h3 style="margin:0 0 8px; font-size:22px;">${esc(g.t)}</h3>
+        <p style="margin:0 0 16px; font-size:15px; line-height:1.55;">${esc(g.d)}</p>
+        <div class="actions">
+          <button class="btn primary" onclick="closeTerm();mode='glossary';glossQuery='${g.t.replace(/'/g,"\\'")}';render()">📖 ${en?'Open in glossary':'Zobacz w słowniczku'}</button>
+          <span class="spacer"></span>
+          <button class="btn" onclick="closeTerm()">${en?'Close':'Zamknij'}</button>
+        </div>
+      </div>
+    </div>`;
+}
+function closeTerm() { $('termModalRoot').innerHTML = ''; }
 
 function updateHeader() {
   const s = S();
@@ -900,8 +1099,8 @@ function renderAnswerMindMap(q, chMeta) {
   nodes.forEach((n, i) => (i % 2 === 0 ? left : right).push(n));
   const nodeHtml = (n, side) => `
     <div class="amap-node ${side}" style="--c:${chMeta.color}">
-      <b>${esc(n.title)}</b>
-      ${n.body ? `<span>${esc(n.body)}</span>` : ''}
+      <b>${linkify(n.title)}</b>
+      ${n.body ? `<span>${linkify(n.body)}</span>` : ''}
     </div>`;
   return `
     <div class="amap-box">
@@ -915,7 +1114,7 @@ function renderAnswerMindMap(q, chMeta) {
       ${q.e ? `
         <div class="amap-example">
           <div style="font-size:11.5px; font-weight:800; text-transform:uppercase; letter-spacing:.04em;">💡 ${s.lang==='en'?'Example / Exam tip':'Przykład z praktyki'}</div>
-          <div style="font-size:13.5px; margin-top:3px;">${esc(q.e)}</div>
+          <div style="font-size:13.5px; margin-top:3px;">${linkify(q.e)}</div>
         </div>` : ''}
     </div>`;
 }
@@ -932,9 +1131,9 @@ function openQuestionModal(id) {
     : `
       <div style="background:var(--surface-2); border:1px solid ${m.color}44; border-radius:14px; padding:16px; margin-bottom:12px;">
         <b style="color:${m.color}; font-size:12px; text-transform:uppercase;">${en?'Model answer':'Odpowiedź wzorcowa'}</b>
-        <p style="margin:6px 0 0;">${esc(q.a)}</p>
+        <p style="margin:6px 0 0;">${linkify(q.a)}</p>
       </div>
-      <div class="example-box"><b>💡 ${en?'Example':'Przykład z praktyki'}</b><br>${esc(q.e)}</div>`;
+      <div class="example-box"><b>💡 ${en?'Example':'Przykład z praktyki'}</b><br>${linkify(q.e)}</div>`;
   $('modalRoot').innerHTML = `
     <div class="modal-bg" onclick="if(event.target===this) closeModal()">
       <div class="modal">
@@ -945,7 +1144,7 @@ function openQuestionModal(id) {
           <span class="spacer"></span>
           <button class="btn" onclick="closeModal()">${en?'Close':'Zamknij'} ✕</button>
         </div>
-        <h2 style="margin:0 0 14px; font-size:19px; line-height:1.35;">${esc(q.q)}</h2>
+        <h2 style="margin:0 0 14px; font-size:19px; line-height:1.35;">${linkify(q.q)}</h2>
         ${body}
         <div class="actions" style="margin-top:14px;">
           <button class="btn ${r===0?'bad':''}" onclick="state.ratings['${id}']=0;save();openQuestionModal('${id}')">😓 ${en?"Don't know":'Nie umiem'}</button>
@@ -1053,12 +1252,12 @@ function renderCards() {
         <div class="flashcard ${flipped?'flipped':''}" onclick="flipped=!flipped;render()">
           <div class="face front">
             <div class="face-top"><span style="color:${m.color}">${m.icon} ${esc(s.data[selectedCh].name)}</span><span class="muted">${en?'QUESTION':'PYTANIE'}</span></div>
-            <div class="face-q">${esc(q.q)}</div>
+            <div class="face-q">${linkify(q.q)}</div>
             <div class="muted" style="text-align:center;">👆 ${en?'Tap to flip':'Dotknij, aby obrócić'}</div>
           </div>
           <div class="face back">
             <div class="face-top"><span style="color:${m.color}">${m.icon} ${en?'MODEL ANSWER':'ODPOWIEDŹ WZORCOWA'}</span><span class="muted">${en?'BACK':'TYŁ'}</span></div>
-            <div class="face-a" style="margin:12px 0;">${esc(q.a)}<div class="example-box"><b>💡 ${en?'Example':'Przykład'}</b><br>${esc(q.e)}</div></div>
+            <div class="face-a" style="margin:12px 0;">${linkify(q.a)}<div class="example-box"><b>💡 ${en?'Example':'Przykład'}</b><br>${linkify(q.e)}</div></div>
             <div class="muted" style="text-align:center;">${en?'Tap to return':'Kliknij, aby wrócić'}</div>
           </div>
         </div>
@@ -1109,7 +1308,7 @@ function renderQuiz() {
         <span class="streak">🔥 ${en?'Streak':'Seria'}: ${quizStreak}</span>
       </div>
       <div class="bar" style="margin-bottom:16px;"><i style="width:${((quizIdx + (quizAnswered?1:0))/quizPool.length)*100}%; background:linear-gradient(90deg, ${m.color}, ${s.accent});"></i></div>
-      <h2 style="margin:0 0 12px; font-size:20px;">${esc(q.q)}</h2>
+      <h2 style="margin:0 0 12px; font-size:20px;">${linkify(q.q)}</h2>
       <div class="options">
         ${q.shuffled.map((o, i) => {
           let cls = 'opt';
@@ -1121,7 +1320,7 @@ function renderQuiz() {
         }).join('')}
       </div>
       ${quizAnswered ? `
-        <div class="explain"><b>${q.shuffled[q._picked].correct ? (en?'✅ Correct!':'✅ Świetnie!') : (en?'❌ Not quite.':'❌ Nie tym razem.')}</b> ${esc(q.exp)}</div>
+        <div class="explain"><b>${q.shuffled[q._picked].correct ? (en?'✅ Correct!':'✅ Świetnie!') : (en?'❌ Not quite.':'❌ Nie tym razem.')}</b> ${linkify(q.exp)}</div>
         <button class="btn primary" onclick="nextQuiz()">${quizIdx < quizPool.length - 1 ? (en?'Next question →':'Następne pytanie →') : (en?'See score →':'Zobacz wynik →')}</button>
       ` : ''}
     </div>`;
@@ -1160,6 +1359,38 @@ function buildKbList() {
   }).join('');
 }
 
+function renderGlossary() {
+  const en = S().lang === 'en';
+  const subjTerms = GLOSSARY.filter(g => g.s.split(',').includes(activeSubjectId));
+  return `
+    <div class="card">
+      <div class="actions" style="margin-bottom:10px;">
+        <div>
+          <h2 style="margin:0; font-size:20px;">📖 ${en?'Glossary & Abbreviations':'Słowniczek pojęć, skrótów i dat'} (${subjTerms.length})</h2>
+          <span class="muted">${en?'All highlighted terms across the app open a quick pop-up explanation.':'Wszystkie podkreślone terminy w fiszkach, quizie i mapach myśli są klikalne.'}</span>
+        </div>
+      </div>
+      <input type="text" placeholder="🔍 ${en?'Filter glossary...':'Szukaj skrótu, instytucji, daty...'}" value="${esc(glossQuery)}" oninput="glossQuery=this.value;document.getElementById('glossList').innerHTML=buildGlossList()">
+      <div id="glossList" class="gloss-grid">${buildGlossList()}</div>
+    </div>`;
+}
+
+function buildGlossList() {
+  const f = glossQuery.trim().toLowerCase();
+  const base = GLOSSARY.filter(g => g.s.split(',').includes(activeSubjectId));
+  const list = f ? base.filter(g => (g.t + ' ' + g.c + ' ' + g.d).toLowerCase().includes(f)) : base;
+  if (!list.length) return `<p class="muted">${S().lang==='en'?'No matching terms.':'Brak pasujących haseł.'}</p>`;
+  return list.map(g => {
+    const safeT = g.t.replace(/'/g, "\\'");
+    return `
+      <div class="gloss-card" style="--gc:${g.color}" onclick="showTerm('${safeT}')">
+        <div class="g-cat">${esc(g.c)}</div>
+        <div class="g-term">${esc(g.t)}</div>
+        <div class="g-desc">${esc(g.d)}</div>
+      </div>`;
+  }).join('');
+}
+
 function renderExam() {
   const s = S();
   const en = s.lang === 'en';
@@ -1172,7 +1403,7 @@ function renderExam() {
         <span class="chip active" style="background:${m.color}">${m.icon} ${esc(s.data[q.ch].name)}</span>
         <span class="muted">${en?'Open question':'Pytanie otwarte'} ${examIdx + 1} / ${all.length}</span>
       </div>
-      <h2 style="margin:0 0 12px; font-size:20px;">${esc(q.q)}</h2>
+      <h2 style="margin:0 0 12px; font-size:20px;">${linkify(q.q)}</h2>
       <textarea placeholder="${en?'Write your answer (saved locally)...':'Zapisz swoją odpowiedź (zapisuje się lokalnie)...'}" oninput="state.drafts['${q.id}']=this.value;save()">${esc(state.drafts[q.id] || '')}</textarea>
       <div class="actions" style="margin-top:12px;">
         <button class="btn primary" onclick="examRevealed=!examRevealed;render()">${examRevealed?(en?'Hide answer':'Ukryj odpowiedź'):(en?'Show answer':'Pokaż odpowiedź')}</button>
@@ -1225,6 +1456,14 @@ function exportState() {
   URL.revokeObjectURL(a.href);
 }
 
+function closeDisclaimer() {
+  const dontShow = document.getElementById('disclaimerDontShow');
+  if (dontShow && dontShow.checked) {
+    try { localStorage.setItem('akademia-disclaimer-seen', '1'); } catch (e) {}
+  }
+  document.getElementById('disclaimerModal').style.display = 'none';
+}
+
 function render() {
   updateHeader();
   const en = S().lang === 'en';
@@ -1233,6 +1472,7 @@ function render() {
     ['cards', en ? '🃏 Flashcards' : '🃏 Fiszki 3D'],
     ['quiz', en ? '🎯 Quiz ABCD' : '🎯 Quiz ABCD'],
     ['learn', en ? '📚 Knowledge Base' : '📚 Baza wiedzy'],
+    ['glossary', en ? '📖 Glossary' : '📖 Słowniczek'],
     ['exam', en ? '✍️ Exam' : '✍️ Egzamin'],
     ['stats', en ? '📊 Progress' : '📊 Postęp']
   ];
@@ -1244,11 +1484,13 @@ function render() {
     mode === 'cards' ? renderCards() :
     mode === 'quiz' ? renderQuiz() :
     mode === 'learn' ? renderLearn() :
+    mode === 'glossary' ? renderGlossary() :
     mode === 'exam' ? renderExam() :
     renderStats();
 }
 
 document.addEventListener('keydown', e => {
+  if (e.code === 'Escape') { closeTerm(); closeModal(); return; }
   if (mode !== 'cards' || e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
   if (e.code === 'Space') { e.preventDefault(); flipped = !flipped; render(); }
   if (e.code === 'ArrowRight' && cardIdx < getCardPool().length - 1) { cardIdx++; flipped = false; render(); }
@@ -1257,6 +1499,16 @@ document.addEventListener('keydown', e => {
 
 loadState();
 applyTheme();
+
+(function checkDisclaimer() {
+  try {
+    if (!localStorage.getItem('akademia-disclaimer-seen')) {
+      document.getElementById('disclaimerModal').style.display = 'flex';
+    }
+  } catch (e) {
+    document.getElementById('disclaimerModal').style.display = 'flex';
+  }
+})();
 </script>
 </body>
 </html>
